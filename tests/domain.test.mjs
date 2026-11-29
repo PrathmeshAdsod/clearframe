@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { groundDraftTerms } from "../src/extraction.js";
+import { groundDraftTerms, markEmptyDimensions } from "../src/extraction.js";
 import {
   check,
   apply,
@@ -15,6 +15,36 @@ import {
 } from "../src/domain.js";
 const { fixtures } = JSON.parse(await readFile("src/fixtures.json", "utf8"));
 const { auren, still, horizon } = fixtures;
+test("a missing model territory stays unresolved even when the draft says grant", () => {
+  const terms = {
+    territories: [],
+    channels: ["Website"],
+    uses: ["Organic marketing"],
+    effect: "grant",
+  };
+  assert.deepEqual(markEmptyDimensions(terms), {
+    ...terms,
+    territories: ["Unknown"],
+    effect: "unclear",
+  });
+  assert.deepEqual(terms.territories, []);
+  assert.equal(
+    markEmptyDimensions({ ...terms, effect: "exclude" }).effect,
+    "exclude",
+  );
+  assert.equal(
+    groundDraftTerms(
+      { ...terms, territories: ["*World*"] },
+      "Worldwide campaign.",
+    ).territories[0],
+    "*",
+  );
+  assert.equal(
+    groundDraftTerms({ ...terms, territories: ["*World*"] }, "India only.")
+      .effect,
+    "unclear",
+  );
+});
 test("unrestricted draft dimensions need an explicit source phrase", () => {
   const draft = {
     effect: "grant",

@@ -1,6 +1,6 @@
 const dimensions = {
   territories: {
-    alias: /^(worldwide|global|all territories)$/i,
+    alias: /^(?:worldwide|global|all territories|\*world\*)$/i,
     evidence:
       /\b(worldwide|global(?:ly)?|all (?:territories|countries)|any territory)\b/i,
   },
@@ -13,6 +13,19 @@ const dimensions = {
     evidence: /\b(?:all|any|every) (?:uses?|purposes?)\b/i,
   },
 };
+
+// A model can leave a dimension empty. Treat it as unresolved before validation.
+export function markEmptyDimensions(terms) {
+  if (!terms || typeof terms !== "object") return terms;
+  const result = { ...terms };
+  for (const key of Object.keys(dimensions)) {
+    if (Array.isArray(terms[key]) && terms[key].length === 0) {
+      result[key] = ["Unknown"];
+      if (result.effect === "grant") result.effect = "unclear";
+    }
+  }
+  return result;
+}
 
 // An unsupported wildcard in an AI draft always needs a human decision.
 // This never broadens an enumerated list or modifies a reviewed disclosure.

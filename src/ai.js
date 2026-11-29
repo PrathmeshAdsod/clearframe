@@ -14,8 +14,8 @@ import {
 import { z } from "zod";
 import { termsSchema, check, activeEvidence } from "./domain.js";
 import { sampleFile } from "./vault.js";
-import { groundDraftTerms } from "./extraction.js";
-const dimension = { type: "array", items: { type: "string" } };
+import { groundDraftTerms, markEmptyDimensions } from "./extraction.js";
+const dimension = { type: "array", minItems: 1, items: { type: "string" } };
 const permissionFields = {
   territories: dimension,
   channels: dimension,
@@ -28,11 +28,13 @@ const permissionFields = {
 };
 const outputSchema = {
   type: "object",
+  additionalProperties: false,
   properties: {
     quote: { type: "string" },
     reference: { type: "string" },
     terms: {
       type: "object",
+      additionalProperties: false,
       properties: permissionFields,
       required: Object.keys(permissionFields),
     },
@@ -157,13 +159,28 @@ async function extract(app, mode, body, progress) {
     "</agreement>",
   ].join("\n");
   const result = await generate(app, mode, prompt, progress, true);
-  const value = extractSchema.parse(
-    JSON.parse(
+  let raw;
+  try {
+    raw = JSON.parse(
       result.body
         .trim()
         .replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ""),
-    ),
+    );
+  } catch {
+    throw Error(
+      "The model returned an unreadable draft. Retry or review the selected clause manually.",
+    );
+  }
+  const parsed = extractSchema.safeParse(
+    raw && typeof raw === "object"
+      ? { ...raw, terms: markEmptyDimensions(raw.terms) }
+      : raw,
   );
+  if (!parsed.success)
+    throw Error(
+      "The model returned an incomplete rights draft. Retry or review the selected clause manually.",
+    );
+  const value = parsed.data;
   if (!body.includes(value.quote))
     throw Error(
       "The returned excerpt could not be matched to the source. Select a clause or review manually.",
