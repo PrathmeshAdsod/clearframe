@@ -1,0 +1,30 @@
+Motion 2027 / Fictional campaign brief
+
+{
+  "territories": [
+    "India"
+  ],
+  "channels": [
+    "Website",
+    "Social media"
+  ],
+  "uses": [
+    "Organic marketing"
+  ],
+  "start": "2027-01-01",
+  "end": "2027-01-30"
+}
+
+Assets
+Motion / hero film — Index Post
+Silk in motion — Asha Malik
+The courtyard — Terraced Works
+Pleat study — Auren Atelier
+Silt / original score — Field Tone Studio
+Open dunes — Sora Field
+Textile close-up — Auren Atelier
+Social portrait cut — Asha Malik
+Dune ridge / panoramic — Sora Field
+Motion end title — Northline Design
+Sleeve construction — Auren Atelier
+Auren wordmark — Northline Design

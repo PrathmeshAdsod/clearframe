@@ -1,0 +1,141 @@
+import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+const shot = process.env.CLEARFRAME_SCREENSHOTS;
+async function open(page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Approved for release." }),
+  ).toBeVisible();
+}
+async function role(page, r) {
+  await page.getByLabel("Active identity").selectOption(r);
+  await expect(page.getByRole("navigation")).toBeVisible();
+}
+async function extractManual(page, sid) {
+  await page
+    .getByRole("button", { name: "Private vault", exact: true })
+    .click();
+  await page
+    .getByLabel("Fictional agreement", { exact: true })
+    .selectOption(sid);
+  await page.getByRole("button", { name: "Open fictional sample" }).click();
+  await page.getByRole("button", { name: "Review manually" }).click();
+  const source = await page.getByLabel("Source text").inputValue();
+  const quote = source.split("2. Media rights\n")[1].split("\n")[0];
+  await page.getByLabel("Section or page").fill("Section 2 · Media rights");
+  await page.getByLabel("Exact excerpt to share").fill(quote);
+  await page.getByLabel("Interpretation").selectOption("grant");
+  await page.getByLabel("Licensed territories").fill("*");
+  await page.getByLabel("Licensed channels").fill("*");
+  await page.getByLabel("Licensed uses").fill("*");
+  await page.getByLabel("Valid from").fill("2027-01-01");
+  await page.getByLabel("Valid until").fill("2027-12-31");
+  if (sid === "talent-02") await page.getByLabel("Maximum days").fill("200");
+  await page.getByLabel("This amendment supersedes").check();
+  await page.getByRole("button", { name: "Preview exact disclosure" }).click();
+  const preview = page.locator("pre");
+  await expect(preview).toContainText(quote);
+  await expect(preview).not.toContainText("48,750");
+  if (shot && sid === "music-02")
+    await page.screenshot({
+      path: "docs/screenshots/selective-disclosure.png",
+    });
+  await page.getByRole("button", { name: "Verify and share" }).click();
+  await expect(
+    page.getByRole("button", { name: "Verify and share" }),
+  ).toHaveCount(0);
+}
+test("AUREN expansion, confidential review, separate identities, replacement and historical releases", async ({
+  page,
+}) => {
+  await open(page);
+  if (shot) await page.screenshot({ path: "docs/screenshots/campaign.png" });
+  await page.getByRole("button", { name: "Edit usage" }).click();
+  await page
+    .getByLabel("Territories", { exact: true })
+    .fill("India, France, Germany");
+  await page
+    .getByLabel("Intended uses")
+    .fill("Organic marketing, Paid advertising");
+  await page.getByLabel("End date").fill("2027-06-30");
+  await page.getByRole("button", { name: "Save new scope" }).click();
+  await expect(
+    page.getByRole("heading", { name: "3 permissions need review." }),
+  ).toBeVisible();
+  if (shot) await page.screenshot({ path: "docs/screenshots/expansion.png" });
+  await role(page, "producer");
+  await extractManual(page, "music-02");
+  await role(page, "editor");
+  await page.getByRole("button", { name: "Assets", exact: true }).click();
+  await page.getByRole("button", { name: /The courtyard Terraced/ }).click();
+  await page
+    .getByRole("button", { name: "Replace asset", exact: true })
+    .click();
+  await page.getByLabel("Media source").selectOption("dunes");
+  await page
+    .getByRole("button", { name: "Replace asset", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await role(page, "reviewer");
+  await extractManual(page, "talent-02");
+  await page
+    .getByRole("button", { name: "Release center", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review and approve" }).click();
+  await page.getByRole("button", { name: "Sign version 5" }).click();
+  await expect(
+    page.getByRole("button", { name: "Export manifest" }),
+  ).toBeVisible();
+  if (shot) await page.screenshot({ path: "docs/screenshots/release.png" });
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export manifest" }).click();
+  const doc = JSON.parse(await readFile(await (await pending).path(), "utf8"));
+  expect(doc.version).toBe(5);
+  expect(doc.checks.every((x) => x.status === "satisfied")).toBeTruthy();
+  expect(JSON.stringify(doc)).not.toContain("48,750");
+  await page.getByRole("button", { name: "Version 5" }).click();
+  await page
+    .getByRole("button", { name: /Version 1 · Original brief/ })
+    .click();
+  await expect(page.getByText("Viewing historical version 1.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Export manifest" }),
+  ).toBeVisible();
+});
+test("fresh studio, conflicting evidence, custom creation and new creative file", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("button", { name: "Campaigns", exact: true }).click();
+  await page.getByRole("button", { name: /Still Objects in Focus/ }).click();
+  await page.getByRole("button", { name: "Evidence", exact: true }).click();
+  await expect(
+    page.getByText("Conflicting evidence", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Campaigns", exact: true }).click();
+  await page.getByRole("button", { name: "New campaign" }).click();
+  await page.getByLabel("Campaign name").fill("Field archive");
+  await page.getByRole("button", { name: "Create campaign" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Field archive" }),
+  ).toBeVisible();
+  await role(page, "editor");
+  await page.getByRole("button", { name: "Assets", exact: true }).click();
+  await page.getByRole("button", { name: "Add asset" }).click();
+  await page
+    .getByLabel("Shared creative asset")
+    .setInputFiles("public/samples/dunes.jpg");
+  await page.getByLabel("Asset name").fill("Location still");
+  await page.getByLabel("Contributor").fill("Freelance photographer");
+  await page.getByLabel("Required permissions").fill("Photography consent");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Add asset" })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Evidence", exact: true }).click();
+  await expect(
+    page.getByText("Missing evidence", { exact: true }),
+  ).toBeVisible();
+});

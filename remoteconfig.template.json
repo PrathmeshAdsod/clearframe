@@ -1,0 +1,13 @@
+{
+  "conditions": [],
+  "parameters": {
+    "release_cloud_model": {
+      "defaultValue": {
+        "value": "gemini-3.5-flash-lite"
+      },
+      "valueType": "STRING",
+      "description": "Cloud model for approved campaign reconciliation and fictional sample extraction."
+    }
+  },
+  "parameterGroups": {}
+}

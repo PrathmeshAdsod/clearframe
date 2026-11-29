@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null; }
+  match /studios/{w} {
+   function root() { return /databases/$(database)/documents/studios/$(w); }
+   function member(uid) { return /databases/$(database)/documents/studios/$(w)/members/$(uid); }
+   function belongs() { return signed() && exists(member(request.auth.uid)); }
+   function role() { return get(member(request.auth.uid)).data.role; }
+   function lead() { return signed() && getAfter(root()).data.owner == request.auth.uid; }
+   allow create: if signed() && request.resource.data.keys().hasOnly(['owner']) && request.resource.data.owner == request.auth.uid;
+   allow get: if belongs() || (signed() && resource.data.owner == request.auth.uid);
+   match /members/{uid} {
+    allow get: if signed() && (uid == request.auth.uid || belongs());
+    allow list: if belongs();
+    allow create: if lead() && request.resource.data.keys().hasOnly(['role']) && request.resource.data.role in ['producer','manager','reviewer','editor'];
+   }
+   match /campaigns/{c} {
+    function head() { return /databases/$(database)/documents/studios/$(w)/campaigns/$(c); }
+    function event(id) { return /databases/$(database)/documents/studios/$(w)/campaigns/$(c)/events/$(id); }
+    allow read: if belongs();
+    allow create: if signed() && (lead() || (belongs() && role() in ['manager','producer'])) && request.resource.data.keys().hasOnly(['name','template','seq','last','scope','edition']) && request.resource.data.name is string && request.resource.data.name.size() <= 160 && request.resource.data.template in ['auren','still','horizon','blank'] && request.resource.data.seq == 0 && request.resource.data.last == '' && request.resource.data.scope.keys().hasOnly(['territories','channels','uses','start','end']);
+    allow update: if belongs() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seq','last']) && request.resource.data.seq == resource.data.seq + 1 && !exists(event(request.resource.data.last)) && getAfter(event(request.resource.data.last)).data.seq == request.resource.data.seq;
+    match /events/{id} {
+     function payload() { return request.resource.data.data; }
+     function scopeOk() { return payload().keys().hasOnly(['territories','uses','channels','start','end']); }
+     function shared() { return payload().keys().hasOnly(['id','key','title','reference','quote','terms','supersedes','sourceHash','sourceFile','reviewer']) && payload().quote.size()<=1200 && payload().reviewer==request.auth.uid && payload().terms.keys().hasOnly(['territories','uses','channels','start','end','days','effect','obligation']); }
+     function valid() {
+       let t=request.resource.data.type;
+       return (t=='scope' && role() in ['producer','manager'] && scopeOk()) ||
+        (t in ['asset','replace'] && role()=='editor' && payload().keys().hasOnly(['asset','previous']) && payload().asset.keys().hasOnly(['id','file','name','kind','credit','keys'])) ||
+        (t=='evidence' && role() in ['producer','reviewer'] && shared()) ||
+        (t=='attest' && role()=='reviewer' && payload().keys().hasOnly(['record','asset'])) ||
+        (t=='release' && role()=='reviewer' && payload().size()==0) ||
+        (t=='note' && role() in ['producer','reviewer','manager'] && payload().keys().hasOnly(['source','body']) && payload().source in ['IN_CLOUD','ON_DEVICE'] && payload().body.size() <= 12000) ||
+        (t=='assign' && role() in ['producer','reviewer','manager'] && payload().keys().hasOnly(['key','role']) && payload().role in ['producer','reviewer','manager','editor']);
+     }
+     allow read: if belongs();
+     allow create: if belongs() && request.resource.data.keys().hasOnly(['type','data','actor','role','seq','time','at']) && request.resource.data.actor==request.auth.uid && request.resource.data.role==role() && request.resource.data.at==request.time && request.resource.data.time is int && getAfter(head()).data.last==id && getAfter(head()).data.seq==request.resource.data.seq && request.resource.data.seq==get(head()).data.seq+1 && valid();
+    }
+   }
+   match /media/{asset}/parts/{part} {
+    allow read: if belongs();
+    allow create: if belongs() && role()=='editor' && request.resource.data.keys().hasOnly(['bytes','type','total']) && request.resource.data.bytes is bytes && request.resource.data.bytes.size()<=620000 && request.resource.data.total is int && request.resource.data.total>0 && request.resource.data.total<=24 && request.resource.data.type in ['image/jpeg','image/png','image/webp','video/mp4','video/webm','audio/mpeg','audio/wav','audio/x-wav','audio/ogg','application/pdf'];
+   }
+  }
+ }
+}

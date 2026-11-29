@@ -1,0 +1,19 @@
+Objects in Focus / Fictional campaign brief
+
+{
+  "territories": [
+    "India"
+  ],
+  "channels": [
+    "Website",
+    "Social media"
+  ],
+  "uses": [
+    "Paid advertising"
+  ],
+  "start": "2027-01-01",
+  "end": "2027-01-30"
+}
+
+Assets
+Folded study — Orla Studio

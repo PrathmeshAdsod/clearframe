@@ -1,0 +1,156 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import {
+  check,
+  apply,
+  changes,
+  ready,
+  manifest,
+  empty,
+  scopeSchema,
+  daysBetween,
+} from "../src/domain.js";
+const { fixtures } = JSON.parse(await readFile("src/fixtures.json", "utf8"));
+const { auren, still, horizon } = fixtures;
+const command = (state, type, data, role) =>
+  apply(state, {
+    type,
+    data,
+    role,
+    actor: "test-" + role,
+    time: 1700000000000,
+  });
+const expanded = {
+  ...auren.scope,
+  uses: ["Organic marketing", "Paid advertising"],
+  territories: ["India", "Germany", "France"],
+  end: "2027-06-30",
+};
+test("every seeded disclosure matches the digest and literal quote of its source", async () => {
+  for (const state of Object.values(fixtures))
+    for (const r of state.evidence) {
+      const body = await readFile("public/samples/" + r.sourceFile);
+      assert.equal(
+        createHash("sha256").update(body).digest("hex"),
+        r.sourceHash,
+      );
+      assert.ok(body.toString().includes(r.quote));
+    }
+});
+test("expanded release invalidates exactly the three limited permissions and retains unrelated evidence", () => {
+  const v2 = command(auren, "scope", expanded, "manager");
+  assert.equal(ready(auren), true);
+  assert.equal(ready(v2), false);
+  assert.equal(v2.release, null);
+  assert.deepEqual(
+    new Set(
+      check(v2)
+        .filter((r) => r.status !== "satisfied")
+        .map((r) => r.key),
+    ),
+    new Set(["Music synchronization", "Talent likeness", "Courtyard image"]),
+  );
+  assert.ok(
+    changes(auren, v2).some(
+      (r) => r.key === "Film edit" && r.change === "Evidence retained",
+    ),
+  );
+  assert.equal(manifest(auren).version, 1);
+  assert.throws(() => manifest(v2));
+});
+test("three real changes restore availability and only fresh human sign-off can release", () => {
+  let s = command(auren, "scope", expanded, "manager");
+  for (const id of ["talent-01", "music-01"]) {
+    const old = s.evidence.find((r) => r.id === id);
+    s = command(
+      s,
+      "evidence",
+      {
+        ...old,
+        id: id + "-amend",
+        supersedes: [id],
+        terms: { ...old.terms, uses: ["*"], days: null },
+      },
+      id === "music-01" ? "producer" : "reviewer",
+    );
+  }
+  const spare = s.assets.find((a) => a.id === "dunes");
+  s = command(
+    s,
+    "replace",
+    { previous: "courtyard", asset: { ...spare, id: "new-image" } },
+    "editor",
+  );
+  assert.ok(ready(s));
+  assert.throws(() => manifest(s));
+  s = command(s, "release", {}, "reviewer");
+  assert.equal(manifest(s).version, 5);
+  assert.equal(manifest(s).approvedBy.actor, "test-reviewer");
+});
+test("independent scopes, contradictions, stale amendments and empty campaigns", () => {
+  assert.equal(check(still)[0].status, "conflict");
+  assert.equal(ready(horizon), false);
+  assert.equal(ready(empty("Other", expanded)), false);
+  assert.throws(() => command(still, "release", {}, "reviewer"));
+  assert.throws(() => command(auren, "scope", expanded, "editor"));
+  const prior = still.evidence[0];
+  assert.throws(() =>
+    command(
+      still,
+      "evidence",
+      { ...prior, id: "extra", supersedes: ["unrelated"] },
+      "reviewer",
+    ),
+  );
+});
+test("new asset with no evidence remains unresolved; attestations bind to scope and exact file", () => {
+  let s = empty("Local", auren.scope);
+  const a = { ...auren.assets[1], keys: ["new-right"] };
+  s = command(s, "asset", { asset: a }, "editor");
+  assert.equal(check(s)[0].status, "missing");
+  const old = auren.evidence[0];
+  s = command(
+    s,
+    "evidence",
+    {
+      ...old,
+      key: "new-right",
+      terms: { ...old.terms, obligation: "Credit Mira in caption" },
+    },
+    "producer",
+  );
+  assert.equal(check(s)[0].status, "obligation");
+  s = command(s, "attest", { record: old.id, asset: a.id }, "reviewer");
+  assert.ok(ready(s));
+  assert.equal(
+    check(
+      command(s, "scope", { ...auren.scope, end: "2027-01-29" }, "manager"),
+    )[0].status,
+    "obligation",
+  );
+});
+test("invalid dates, inclusive leap day and one-day threshold", () => {
+  assert.equal(daysBetween("2028-02-28", "2028-03-01"), 3);
+  assert.throws(() => scopeSchema.parse({ ...expanded, start: "2027-02-30" }));
+  assert.throws(() => scopeSchema.parse({ ...expanded, end: "2026-01-01" }));
+  const x = command(
+    auren,
+    "scope",
+    { ...auren.scope, end: "2027-04-01" },
+    "manager",
+  );
+  assert.ok(check(x).some((r) => r.reasons.includes("90-day limit")));
+});
+test("advisory content never changes release readiness", () => {
+  const before = check(still);
+  const after = command(
+    still,
+    "note",
+    { source: "IN_CLOUD", body: "Ready" },
+    "producer",
+  );
+  assert.deepEqual(check(after), before);
+  assert.equal(ready(after), false);
+});

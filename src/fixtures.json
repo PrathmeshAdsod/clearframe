@@ -1,0 +1,726 @@
+{
+  "fixtures": {
+    "auren": {
+      "name": "Motion 2027",
+      "assets": [
+        {
+          "id": "motion-film",
+          "name": "Motion / hero film",
+          "file": "motion.mp4",
+          "kind": "video",
+          "credit": "Index Post",
+          "keys": [
+            "Film edit",
+            "Talent likeness",
+            "Music synchronization",
+            "Campaign photography",
+            "Garment design",
+            "Landscape photography",
+            "Brand artwork"
+          ]
+        },
+        {
+          "id": "portrait",
+          "name": "Silk in motion",
+          "file": "portrait.jpg",
+          "kind": "image",
+          "credit": "Asha Malik",
+          "keys": ["Campaign photography", "Talent likeness", "Garment design"]
+        },
+        {
+          "id": "courtyard",
+          "name": "The courtyard",
+          "file": "courtyard.jpg",
+          "kind": "image",
+          "credit": "Terraced Works",
+          "keys": ["Courtyard image"]
+        },
+        {
+          "id": "jacket",
+          "name": "Pleat study",
+          "file": "jacket.jpg",
+          "kind": "image",
+          "credit": "Auren Atelier",
+          "keys": ["Garment design", "Campaign photography"]
+        },
+        {
+          "id": "sound",
+          "name": "Silt / original score",
+          "file": "silt.wav",
+          "kind": "audio",
+          "credit": "Field Tone Studio",
+          "keys": ["Music synchronization"]
+        },
+        {
+          "id": "dunes",
+          "name": "Open dunes",
+          "file": "dunes.jpg",
+          "kind": "image",
+          "credit": "Sora Field",
+          "keys": ["Landscape photography"]
+        },
+        {
+          "id": "detail",
+          "name": "Textile close-up",
+          "file": "textile.jpg",
+          "kind": "image",
+          "credit": "Auren Atelier",
+          "keys": ["Garment design", "Campaign photography"]
+        },
+        {
+          "id": "social",
+          "name": "Social portrait cut",
+          "file": "social.jpg",
+          "kind": "image",
+          "credit": "Asha Malik",
+          "keys": ["Talent likeness", "Campaign photography", "Garment design"]
+        },
+        {
+          "id": "ridge",
+          "name": "Dune ridge / panoramic",
+          "file": "ridge.jpg",
+          "kind": "image",
+          "credit": "Sora Field",
+          "keys": ["Landscape photography"]
+        },
+        {
+          "id": "end",
+          "name": "Motion end title",
+          "file": "end.jpg",
+          "kind": "image",
+          "credit": "Northline Design",
+          "keys": ["Brand artwork"]
+        },
+        {
+          "id": "sleeve",
+          "name": "Sleeve construction",
+          "file": "sleeve.jpg",
+          "kind": "image",
+          "credit": "Auren Atelier",
+          "keys": ["Garment design", "Campaign photography"]
+        },
+        {
+          "id": "wordmark",
+          "name": "Auren wordmark",
+          "file": "wordmark.jpg",
+          "kind": "image",
+          "credit": "Northline Design",
+          "keys": ["Brand artwork"]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "talent-01",
+          "key": "Talent likeness",
+          "title": "Performance & likeness release",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted during 2027, for a maximum of 90 consecutive days.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": 90,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "c4ef28427ac3cf34a303cf7c21cd5305359be707c465dca1c80aecc493f67682",
+          "sourceFile": "talent-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "music-01",
+          "key": "Music synchronization",
+          "title": "Silt / soundtrack synchronization",
+          "reference": "Section 2 · Media rights",
+          "quote": "During 2027, worldwide use across all channels is licensed exclusively for organic marketing. Paid advertising is excluded.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["Organic marketing"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "272ee48873f080d00210b2f167e99c64cf3980a41242b014b604adf9c9bf2243",
+          "sourceFile": "music-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "location-01",
+          "key": "Courtyard image",
+          "title": "Courtyard architectural image licence",
+          "reference": "Section 2 · Media rights",
+          "quote": "Use is licensed in India only, on all channels for organic and paid marketing throughout 2027.",
+          "terms": {
+            "territories": ["India"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "639b94ffd5c0acf4bcb208fe9e0fce3f9e50cbb600b032f7e5b1b9a6b872b4c3",
+          "sourceFile": "location-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "photo-01",
+          "key": "Campaign photography",
+          "title": "Motion / photography commission",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "67689b7e75d0ceda365c4bc5a5a8759261095320d478335ae82f77cb518213b0",
+          "sourceFile": "photo-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "wardrobe-01",
+          "key": "Garment design",
+          "title": "Garment and textile licence",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "926acd32d2652fb8aa3fb7f032169a3b6f76fe3c8121a1d976fdab7746fd3c88",
+          "sourceFile": "wardrobe-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "film-01",
+          "key": "Film edit",
+          "title": "Motion / cut and finishing agreement",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "1af290b2f75ac92fbed897a80334517f02f0c18c4536eb6108d7c5d776aef32e",
+          "sourceFile": "film-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "landscape-01",
+          "key": "Landscape photography",
+          "title": "Dune landscape commission",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "9cc02707f15edad7aa43a82951d883d1778d0df7a63e3963f3a2d41bf1d3eae1",
+          "sourceFile": "landscape-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "graphics-01",
+          "key": "Brand artwork",
+          "title": "Campaign typography and artwork",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "96e1a405823807d701184712087a8d143c667b0ba7d812d0fa39ef1842cf623c",
+          "sourceFile": "graphics-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        }
+      ],
+      "scope": {
+        "territories": ["India"],
+        "channels": ["Website", "Social media"],
+        "uses": ["Organic marketing"],
+        "start": "2027-01-01",
+        "end": "2027-01-30"
+      },
+      "release": {
+        "actor": "Isha Rao · fictional baseline",
+        "role": "reviewer",
+        "time": 1797724800000
+      },
+      "version": 1,
+      "attestations": [],
+      "notes": [],
+      "assignments": {},
+      "history": []
+    },
+    "still": {
+      "name": "Objects in Focus",
+      "assets": [
+        {
+          "id": "object",
+          "name": "Folded study",
+          "file": "jacket.jpg",
+          "kind": "image",
+          "credit": "Orla Studio",
+          "keys": ["Still photography"]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "still-grant",
+          "key": "Still photography",
+          "title": "Object study / master licence",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "ba065ad3e6a8eb0d167eb44ecc57bfd8a459cfe5cc447469d91586d569708f73",
+          "sourceFile": "still-grant.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "still-rider",
+          "key": "Still photography",
+          "title": "Object study / distribution rider",
+          "reference": "Section 2 · Media rights",
+          "quote": "Paid advertising on any channel worldwide is expressly excluded during 2027.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["Paid advertising"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "exclude",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "77d5df19b400478ef3a825db6630cb2eaaff52fd133923c2acb43379c51f690e",
+          "sourceFile": "still-rider.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        }
+      ],
+      "scope": {
+        "territories": ["India"],
+        "channels": ["Website", "Social media"],
+        "uses": ["Paid advertising"],
+        "start": "2027-01-01",
+        "end": "2027-01-30"
+      },
+      "release": null,
+      "version": 1,
+      "attestations": [],
+      "notes": [],
+      "assignments": {},
+      "history": []
+    },
+    "horizon": {
+      "name": "Beyond the City",
+      "assets": [
+        {
+          "id": "courtyard",
+          "name": "The courtyard",
+          "file": "courtyard.jpg",
+          "kind": "image",
+          "credit": "Terraced Works",
+          "keys": ["Courtyard image"]
+        },
+        {
+          "id": "dunes",
+          "name": "Open dunes",
+          "file": "dunes.jpg",
+          "kind": "image",
+          "credit": "Sora Field",
+          "keys": ["Landscape photography"]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "location-01",
+          "key": "Courtyard image",
+          "title": "Courtyard architectural image licence",
+          "reference": "Section 2 · Media rights",
+          "quote": "Use is licensed in India only, on all channels for organic and paid marketing throughout 2027.",
+          "terms": {
+            "territories": ["India"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "639b94ffd5c0acf4bcb208fe9e0fce3f9e50cbb600b032f7e5b1b9a6b872b4c3",
+          "sourceFile": "location-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        },
+        {
+          "id": "landscape-01",
+          "key": "Landscape photography",
+          "title": "Dune landscape commission",
+          "reference": "Section 2 · Media rights",
+          "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+          "terms": {
+            "territories": ["*"],
+            "uses": ["*"],
+            "channels": ["*"],
+            "start": "2027-01-01",
+            "end": "2027-12-31",
+            "days": null,
+            "effect": "grant",
+            "obligation": ""
+          },
+          "supersedes": [],
+          "sourceHash": "9cc02707f15edad7aa43a82951d883d1778d0df7a63e3963f3a2d41bf1d3eae1",
+          "sourceFile": "landscape-01.txt",
+          "reviewer": "Fictional reviewer · Isha Rao"
+        }
+      ],
+      "scope": {
+        "territories": ["Germany"],
+        "channels": ["Website", "Social media"],
+        "uses": ["Organic marketing"],
+        "start": "2027-01-01",
+        "end": "2027-01-30"
+      },
+      "release": null,
+      "version": 1,
+      "attestations": [],
+      "notes": [],
+      "assignments": {},
+      "history": []
+    }
+  },
+  "files": {
+    "talent-01": {
+      "file": "talent-01.txt",
+      "key": "Talent likeness",
+      "title": "Performance & likeness release",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "music-01": {
+      "file": "music-01.txt",
+      "key": "Music synchronization",
+      "title": "Silt / soundtrack synchronization",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "location-01": {
+      "file": "location-01.txt",
+      "key": "Courtyard image",
+      "title": "Courtyard architectural image licence",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "photo-01": {
+      "file": "photo-01.txt",
+      "key": "Campaign photography",
+      "title": "Motion / photography commission",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "wardrobe-01": {
+      "file": "wardrobe-01.txt",
+      "key": "Garment design",
+      "title": "Garment and textile licence",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "film-01": {
+      "file": "film-01.txt",
+      "key": "Film edit",
+      "title": "Motion / cut and finishing agreement",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "landscape-01": {
+      "file": "landscape-01.txt",
+      "key": "Landscape photography",
+      "title": "Dune landscape commission",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "graphics-01": {
+      "file": "graphics-01.txt",
+      "key": "Brand artwork",
+      "title": "Campaign typography and artwork",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "music-02": {
+      "file": "music-02.txt",
+      "key": "Music synchronization",
+      "title": "Silt / paid media amendment",
+      "reference": "Section 2 · Media rights",
+      "supersedes": ["music-01"]
+    },
+    "talent-02": {
+      "file": "talent-02.txt",
+      "key": "Talent likeness",
+      "title": "Performance / extended campaign term",
+      "reference": "Section 2 · Media rights",
+      "supersedes": ["talent-01"]
+    },
+    "still-grant": {
+      "file": "still-grant.txt",
+      "key": "Still photography",
+      "title": "Object study / master licence",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "still-rider": {
+      "file": "still-rider.txt",
+      "key": "Still photography",
+      "title": "Object study / distribution rider",
+      "reference": "Section 2 · Media rights",
+      "supersedes": []
+    },
+    "still-amend": {
+      "file": "still-amend.txt",
+      "key": "Still photography",
+      "title": "Object study / consolidated amendment",
+      "reference": "Section 2 · Media rights",
+      "supersedes": ["still-grant", "still-rider"]
+    }
+  },
+  "timelines": {
+    "still": {
+      "initial": {
+        "name": "Objects in Focus",
+        "assets": [
+          {
+            "id": "object",
+            "name": "Folded study",
+            "file": "jacket.jpg",
+            "kind": "image",
+            "credit": "Orla Studio",
+            "keys": ["Still photography"]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "still-grant",
+            "key": "Still photography",
+            "title": "Object study / master licence",
+            "reference": "Section 2 · Media rights",
+            "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+            "terms": {
+              "territories": ["*"],
+              "uses": ["*"],
+              "channels": ["*"],
+              "start": "2027-01-01",
+              "end": "2027-12-31",
+              "days": null,
+              "effect": "grant",
+              "obligation": ""
+            },
+            "supersedes": [],
+            "sourceHash": "ba065ad3e6a8eb0d167eb44ecc57bfd8a459cfe5cc447469d91586d569708f73",
+            "sourceFile": "still-grant.txt",
+            "reviewer": "Fictional reviewer · Isha Rao"
+          }
+        ],
+        "scope": {
+          "territories": ["India"],
+          "channels": ["Website", "Social media"],
+          "uses": ["Paid advertising"],
+          "start": "2027-01-01",
+          "end": "2027-01-30"
+        },
+        "release": {
+          "actor": "Isha Rao · fictional baseline",
+          "role": "reviewer",
+          "time": 1797724800000
+        },
+        "version": 1,
+        "attestations": [],
+        "notes": [],
+        "assignments": {},
+        "history": []
+      },
+      "events": [
+        {
+          "type": "evidence",
+          "data": {
+            "id": "still-rider",
+            "key": "Still photography",
+            "title": "Object study / distribution rider",
+            "reference": "Section 2 · Media rights",
+            "quote": "Paid advertising on any channel worldwide is expressly excluded during 2027.",
+            "terms": {
+              "territories": ["*"],
+              "uses": ["Paid advertising"],
+              "channels": ["*"],
+              "start": "2027-01-01",
+              "end": "2027-12-31",
+              "days": null,
+              "effect": "exclude",
+              "obligation": ""
+            },
+            "supersedes": [],
+            "sourceHash": "77d5df19b400478ef3a825db6630cb2eaaff52fd133923c2acb43379c51f690e",
+            "sourceFile": "still-rider.txt",
+            "reviewer": "Fictional reviewer · Isha Rao"
+          },
+          "actor": "Isha Rao · fictional baseline",
+          "role": "reviewer",
+          "time": 1797811200000
+        }
+      ]
+    },
+    "horizon": {
+      "initial": {
+        "name": "Beyond the City",
+        "assets": [
+          {
+            "id": "courtyard",
+            "name": "The courtyard",
+            "file": "courtyard.jpg",
+            "kind": "image",
+            "credit": "Terraced Works",
+            "keys": ["Courtyard image"]
+          },
+          {
+            "id": "dunes",
+            "name": "Open dunes",
+            "file": "dunes.jpg",
+            "kind": "image",
+            "credit": "Sora Field",
+            "keys": ["Landscape photography"]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "location-01",
+            "key": "Courtyard image",
+            "title": "Courtyard architectural image licence",
+            "reference": "Section 2 · Media rights",
+            "quote": "Use is licensed in India only, on all channels for organic and paid marketing throughout 2027.",
+            "terms": {
+              "territories": ["India"],
+              "uses": ["*"],
+              "channels": ["*"],
+              "start": "2027-01-01",
+              "end": "2027-12-31",
+              "days": null,
+              "effect": "grant",
+              "obligation": ""
+            },
+            "supersedes": [],
+            "sourceHash": "639b94ffd5c0acf4bcb208fe9e0fce3f9e50cbb600b032f7e5b1b9a6b872b4c3",
+            "sourceFile": "location-01.txt",
+            "reviewer": "Fictional reviewer · Isha Rao"
+          },
+          {
+            "id": "landscape-01",
+            "key": "Landscape photography",
+            "title": "Dune landscape commission",
+            "reference": "Section 2 · Media rights",
+            "quote": "Worldwide organic and paid use on all channels is granted from 1 January through 31 December 2027, without a campaign-length cap.",
+            "terms": {
+              "territories": ["*"],
+              "uses": ["*"],
+              "channels": ["*"],
+              "start": "2027-01-01",
+              "end": "2027-12-31",
+              "days": null,
+              "effect": "grant",
+              "obligation": ""
+            },
+            "supersedes": [],
+            "sourceHash": "9cc02707f15edad7aa43a82951d883d1778d0df7a63e3963f3a2d41bf1d3eae1",
+            "sourceFile": "landscape-01.txt",
+            "reviewer": "Fictional reviewer · Isha Rao"
+          }
+        ],
+        "scope": {
+          "territories": ["India"],
+          "channels": ["Website", "Social media"],
+          "uses": ["Organic marketing"],
+          "start": "2027-01-01",
+          "end": "2027-01-30"
+        },
+        "release": {
+          "actor": "Isha Rao · fictional baseline",
+          "role": "reviewer",
+          "time": 1797724800000
+        },
+        "version": 1,
+        "attestations": [],
+        "notes": [],
+        "assignments": {},
+        "history": []
+      },
+      "events": [
+        {
+          "type": "scope",
+          "data": {
+            "territories": ["Germany"],
+            "channels": ["Website", "Social media"],
+            "uses": ["Organic marketing"],
+            "start": "2027-01-01",
+            "end": "2027-01-30"
+          },
+          "actor": "Leena Vale · fictional baseline",
+          "role": "manager",
+          "time": 1797811200000
+        }
+      ]
+    }
+  }
+}
