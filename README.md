@@ -2,7 +2,7 @@
 
 **Can we release this cut?** Clearframe helps producers, editors, marketing leads, and rights reviewers decide whether a particular campaign version can run for a specific use, territory, channel, and period. A confidential agreement stays in the contributor’s browser. The team sees the clause and conditions that contributor explicitly verifies and shares.
 
-[Open the release studio](https://clearframe-motion-2026.web.app) · [Judge walkthrough](docs/JUDGING.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md)
+[Open the release studio](https://clearframe-motion-2026.web.app) · [Judge walkthrough](docs/JUDGING.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Demo and submission materials](docs/SUBMISSION.md)
 
 ![Motion 2027 release workspace](docs/screenshots/campaign.png)
 
@@ -53,6 +53,8 @@ The rules command starts its own Firestore emulator. If the development emulator
 3. Set `VITE_APP_CHECK_SITE_KEY` to that public site key. Set `VITE_EMULATORS` to `0`. Firebase automatically enforces App Check for AI Logic in new projects. Verify enforcement in the Firebase console before inviting users.
 4. Run `npm run build`, then `firebase deploy --only "auth,firestore:rules,remoteconfig,hosting" --project YOUR_PROJECT`. Clearframe uses permissioned Firestore chunks for small shared creative uploads, so deployment requires no additional storage bucket. The upload limit is 8 MiB per file.
 5. Open the deployed origin in a fresh Chrome profile, launch a workspace, and follow the verification guide. The build includes a service worker for the app shell, sample files, and PDF worker.
+
+For a separately managed Firebase browser key, place the public Web SDK configuration in the ignored file `.work/hosting-web-config.json` and set `VITE_FIREBASE_CONFIG_PATH=/runtime/firebase.json` before building. The build accepts only Web SDK fields. The hosted Clearframe deployment restricts its key to its two Firebase Hosting domains and the services used by the studio.
 
 ## Source and assets
 

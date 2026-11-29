@@ -112,9 +112,12 @@ async function generate(app, mode, prompt, progress, structured = false) {
   if (mode === InferenceMode.ONLY_ON_DEVICE) {
     await model.initializeDeviceModel(progress);
   }
-  if (mode === InferenceMode.PREFER_ON_DEVICE) {
-    model.initializeDeviceModel(progress).catch(() => {});
-  }
+  // Wait for an installed model's session to open before the SDK chooses a route.
+  if (
+    mode === InferenceMode.PREFER_ON_DEVICE &&
+    (await availability()) === "available"
+  )
+    await model.initializeDeviceModel(progress).catch(() => {});
   const result = await model.generateContent(prompt);
   const actual = result.response.inferenceSource;
   const source =
@@ -179,15 +182,20 @@ export async function extractPrivate(app, text, progress) {
     throw Error("Device runtime is loading. Retry or review manually.");
   const port = new MessageChannel();
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(
-      () =>
-        finish(
-          new Error(
-            "Local model timed out. Retry after its download completes.",
+    let timeout;
+    let lastProgress = -1;
+    function resetTimeout() {
+      clearTimeout(timeout);
+      timeout = setTimeout(
+        () =>
+          finish(
+            new Error(
+              "The local model stopped responding. Check the model download and retry.",
+            ),
           ),
-        ),
-      1200000,
-    );
+        1200000,
+      );
+    }
     function finish(error, result) {
       clearTimeout(timeout);
       port.port1.close();
@@ -197,8 +205,15 @@ export async function extractPrivate(app, text, progress) {
     port.port1.onmessage = ({ data }) => {
       if (data.error) finish(new Error(data.error));
       else if (data.result) finish(null, data.result);
-      else if (typeof data.progress === "number") progress?.(data.progress);
+      else if (typeof data.progress === "number") {
+        if (data.progress > lastProgress) {
+          lastProgress = data.progress;
+          resetTimeout();
+        }
+        progress?.(data.progress);
+      }
     };
+    resetTimeout();
     frame.contentWindow.postMessage(
       { kind: "private-extraction", text, config: app.options },
       location.origin,

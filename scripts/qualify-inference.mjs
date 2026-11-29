@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
 const url =
   process.env.CLEARFRAME_URL || "https://clearframe-motion-2026.web.app";
 // Playwright disables Chrome's component updater and model hints by default.
@@ -84,16 +85,17 @@ try {
   ) {
     await page.getByRole("button", { name: "Prepare device model" }).click();
     console.log("Preparing device model");
-    await page.waitForFunction(
-      () =>
-        (document.querySelector(".tag")?.textContent.includes("available") &&
-          !document
-            .querySelector(".tag")
-            ?.textContent.includes("unavailable")) ||
-        !!document.querySelector("[role=alert]"),
-      null,
-      { timeout: 1800000 },
-    );
+    const modelTag = page.locator(".tag").filter({ hasText: "Device model" });
+    await page
+      .getByText("Device model · available", { exact: true })
+      .or(page.getByRole("alert"))
+      .first()
+      .waitFor({ timeout: 3 * 60 * 60 * 1000 });
+    if (!(await modelTag.innerText()).endsWith("· available"))
+      throw Error(
+        "Chrome model setup failed: " + (await errorText()).join(" "),
+      );
+    outcomes.availability = "available";
   }
   await page.getByRole("button", { name: "Open fictional sample" }).click();
   await page.waitForSelector("iframe[data-device-runtime][data-ready=yes]", {
@@ -103,6 +105,9 @@ try {
   console.log("Chrome model availability:", outcomes.availability);
   for (const [key, label] of [
     ["device", "Extract on device"],
+    ...(process.env.CLEARFRAME_TEST_OFFLINE
+      ? [["deviceOffline", "Extract on device"]]
+      : []),
     ["fixtureCloud", "Extract fictional sample in cloud"],
   ]) {
     const requests = [];
@@ -111,6 +116,7 @@ try {
         requests.push(new URL(r.url()).hostname);
     };
     page.on("request", listener);
+    if (key === "deviceOffline") await ctx.setOffline(true);
     await page.getByRole("button", { name: label, exact: true }).click();
     try {
       await until(
@@ -146,9 +152,61 @@ try {
       outcomes[key] = { error: e.message, cloudRequests: requests };
     } finally {
       page.off("request", listener);
+      if (key === "deviceOffline") await ctx.setOffline(false);
     }
     console.log(key, JSON.stringify(outcomes[key]));
     await page.getByRole("button", { name: "Open fictional sample" }).click();
+  }
+  if (process.env.CLEARFRAME_TEST_OFFLINE) {
+    const passage =
+      "On the website in Canada, organic marketing is permitted from 1 March 2028 to 31 March 2028.";
+    const filename = "fictional-independent-consent.txt";
+    await ctx.setOffline(true);
+    try {
+      await page.getByLabel("Import private agreement").setInputFiles({
+        name: filename,
+        mimeType: "text/plain",
+        buffer: Buffer.from(
+          "Section 3. Publication rights\n" +
+            passage +
+            "\nPrivate settlement reference CF-QA-281.",
+        ),
+      });
+      await page.waitForFunction(
+        (needle) =>
+          document.querySelector("textarea[readonly]")?.value.includes(needle),
+        passage,
+      );
+      assert.equal(
+        await page
+          .getByRole("button", { name: "Extract fictional sample in cloud" })
+          .count(),
+        0,
+      );
+      await page
+        .getByRole("button", { name: "Extract on device", exact: true })
+        .click();
+      await page
+        .getByText("Extraction source · ON_DEVICE", { exact: true })
+        .waitFor();
+      const field = (name) => page.getByLabel(name).inputValue();
+      const quote = await field("Exact excerpt to share");
+      outcomes.independentOffline = {
+        grounded: passage.includes(quote) && quote.length > 0,
+        territory: await field("Licensed territories"),
+        channels: await field("Licensed channels"),
+        uses: await field("Licensed uses"),
+        start: await field("Valid from"),
+        end: await field("Valid until"),
+        effect: await field("Interpretation"),
+      };
+      console.log(
+        "independentOffline",
+        JSON.stringify(outcomes.independentOffline),
+      );
+    } finally {
+      await ctx.setOffline(false);
+    }
   }
   await page.getByRole("button", { name: "Evidence", exact: true }).click();
   for (const [key, label] of [
@@ -180,6 +238,25 @@ try {
     console.log(key, JSON.stringify(outcomes[key]));
   }
   console.log(JSON.stringify(outcomes, null, 2));
+  assert.match(outcomes.fixtureCloud.source?.[0] || "", /IN_CLOUD$/);
+  assert.match(outcomes.reconciliation.advisory || "", /IN_CLOUD/);
+  assert.match(outcomes.hybrid.advisory || "", /IN_CLOUD|ON_DEVICE/);
+  assert.equal(outcomes.device.cloudRequests.length, 0);
+  if (outcomes.availability === "available")
+    assert.match(outcomes.device.source?.[0] || "", /ON_DEVICE$/);
+  if (process.env.CLEARFRAME_TEST_OFFLINE) {
+    assert.match(outcomes.deviceOffline.source?.[0] || "", /ON_DEVICE$/);
+    assert.equal(outcomes.deviceOffline.cloudRequests.length, 0);
+    assert.deepEqual(outcomes.independentOffline, {
+      grounded: true,
+      territory: "Canada",
+      channels: "Website",
+      uses: "Organic marketing",
+      start: "2028-03-01",
+      end: "2028-03-31",
+      effect: "grant",
+    });
+  }
 } finally {
   if (browser) await browser.close();
   else await ctx.close();

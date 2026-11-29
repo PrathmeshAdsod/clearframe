@@ -2,17 +2,23 @@
 
 Tested on Windows with Chrome 158 on November 29, 2026. Automated browser runs exercise the normal user interface. Preloaded rights and signatures are labelled fictional historical records.
 
+Nine domain tests, two Firestore Rules tests and all nine hosted browser tests passed. The live inference qualification below is a separate run against the deployed Firebase project.
+
 | Evidence | Observed result |
 | --- | --- |
 | Domain harness | The initial rights cover Motion V1. A six-month paid expansion to India, France and Germany exposes the model’s term, the music use restriction and the courtyard territory limit. Independent tests cover conflicts, unknown rights, inclusive dates, obligations, stale amendments and preserved historical manifests. |
 | Firestore rules emulator | Non-members and unauthenticated clients cannot read protected records. A stakeholder cannot change their membership or forge a different role. Out-of-sequence and separately written events are denied. |
-| Hosted AUREN journey | Separate marketing, producer, editor and reviewer sign-ins completed V1 → V5 using manual review of both amendments. The exported V5 manifest passed every asset check and V1 remained independently exportable. |
-| Other browser paths | A fresh browser created a campaign, uploaded a new image and found its missing photography permission. The Still register showed conflicting evidence. The emulator also exercised a second invited browser and workspace reset. |
+| Hosted AUREN journey | Separate marketing, producer, editor and reviewer identities completed V1 → V5. The automated suite used manual review. A separate recorded run used on-device extraction for both amendments, previewed disclosures, reconciled them in the cloud, replaced the restricted image and verified the signed V5 export. V1 remained independently exportable. |
+| Other hosted campaigns | The Still test superseded both conflicting photography records and reopened the historical conflict. The Horizon test replaced its restricted image, approved Germany V3 and exported the original India V1. A fresh studio also accepted a custom campaign and creative file. Separate tests covered PDF page anchors, an invited second browser, vault isolation, disclosure rejection and reset. |
 | Hosted offline workspace | After priming the service worker and vault, Chrome reopened the campaign and private source offline. A scope change committed after reconnection. |
-| Cloud model | The fictional music amendment returned an exact source quote with `IN_CLOUD`. Separate reconciliation and hybrid-briefing requests produced persisted advisory records. |
+| Cloud model and hybrid briefing | The fictional music amendment returned an exact source quote with `IN_CLOUD`. Cloud reconciliation produced a persisted advisory. Separate live runs of the shared briefing returned `ON_DEVICE` with the local model installed and `IN_CLOUD` in a browser without the model. |
 | App Check | The configured Enterprise provider is restricted to the hosting domains. The Firebase App Check service for AI Logic reports `ENFORCED`. The AI Logic traffic filter requires a Firebase Auth credential. |
 | Unsupported browser | With the optional Prompt API unavailable, private extraction failed closed. The regression test observed zero cloud inference requests and no outgoing private marker. Manual review and rejection remained available. |
-| Device model qualification | The default Chrome broker selected the Nano v3 GPU component in the qualification profile. The Web SDK exposes an inference source but does not certify the model generation. See the live qualification instructions below. |
+| Local and offline extraction | Chrome's default broker selected the installed `v3Nano` component. The Firebase SDK reported `ON_DEVICE` for the music amendment both online and offline, with zero cloud inference requests in each run. In offline mode a separate, newly uploaded fictional clause returned the matching source excerpt, Canada, Website, Organic marketing, the March 1–31, 2028 interval and a grant. These are individual evaluated cases. |
+
+## Web track model guidance
+
+The published Web track names Gemini Nano 4. Another entrant asked about an SDK-confirmed on-device result backed by Chrome’s v3 component. Devpost staff relayed Firebase’s acceptance of the supported Firebase AI Logic SDK path and suggested enabling Chrome’s **Gemma 4 for Built-in AI** flag. The SDK reports the inference source. Chrome’s model broker identifies the actual installed component. [Official rules](https://firebasehybridaihackathon.devpost.com/rules) · [Devpost discussion](https://firebasehybridaihackathon.devpost.com/forum_topics/45895-web-track-verifying-gemini-nano-4-versus-chrome-s-v3nano-component) · [Devpost staff reply](https://discord.com/channels/861966823054639134/1570510897108222113/1570522613057593617)
 
 ## Reproduce live inference
 
@@ -21,6 +27,7 @@ Use a real Firebase project, production App Check provider, and a supported desk
 ~~~powershell
 $env:CLEARFRAME_CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $env:CLEARFRAME_PREPARE = '1'
+$env:CLEARFRAME_TEST_OFFLINE = '1'
 node scripts/qualify-inference.mjs
 ~~~
 

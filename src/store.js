@@ -157,7 +157,13 @@ export const watchEvents = (s, c, fn, err) => {
     (snap) => {
       try {
         if (states.length - start > snap.size) states = preloaded(c);
-        const next = [...states];
+        // A committed server timestamp can replace a pending local event.
+        const affected = snap.docChanges().filter((d) => d.type === "modified");
+        const first = affected.reduce(
+          (n, d) => Math.min(n, d.oldIndex),
+          states.length - start,
+        );
+        const next = states.slice(0, start + first);
         for (const d of snap.docs.slice(next.length - start)) {
           const e = d.data();
           next.push(

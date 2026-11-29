@@ -154,3 +154,28 @@ test("advisory content never changes release readiness", () => {
   assert.deepEqual(check(after), before);
   assert.equal(ready(after), false);
 });
+
+test("unknown territories need evidence even when a grant was selected", () => {
+  const state = structuredClone(auren);
+  const record = state.evidence[0];
+  record.terms = { ...record.terms, territories: ["Unknown"], effect: "grant" };
+  assert.equal(
+    check(state).find((row) => row.key === record.key).status,
+    "missing",
+  );
+});
+
+test("retired file identities cannot be reassigned to a later replacement", () => {
+  const asset = auren.assets[0];
+  const replaced = command(
+    auren,
+    "replace",
+    { previous: asset.id, asset: { ...asset, id: "new-file" } },
+    "editor",
+  );
+  assert.throws(
+    () =>
+      command(replaced, "replace", { previous: "new-file", asset }, "editor"),
+    /already exists/,
+  );
+});

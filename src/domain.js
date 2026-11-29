@@ -98,6 +98,8 @@ function compare(r, s) {
   const dims = ["territories", "channels", "uses"];
   if (t.effect === "unclear")
     return ["missing", "Reviewer marked the grant ambiguous"];
+  if (dims.some((key) => t[key].some((value) => same(value, "Unknown"))))
+    return ["missing", "A reviewed permission dimension is unknown"];
   if (t.effect === "exclude") {
     if (
       dims.every((k) => overlaps(t[k], s[k])) &&
@@ -251,11 +253,15 @@ export function apply(state, cmd) {
   }
   if (type === "asset" || type === "replace") {
     const asset = assetSchema.parse(data.asset);
-    if (state.assets.some((a) => a.id === asset.id))
+    if (
+      state.assets.some((a) => a.id === asset.id) ||
+      state.retiredAssetIds?.includes(asset.id)
+    )
       throw Error("Asset version already exists");
     if (type === "replace") {
       const i = next.assets.findIndex((a) => a.id === data.previous);
       if (i < 0) throw Error("Original asset was replaced");
+      next.retiredAssetIds = [...(next.retiredAssetIds || []), data.previous];
       next.assets[i] = asset;
     } else next.assets.push(asset);
   }

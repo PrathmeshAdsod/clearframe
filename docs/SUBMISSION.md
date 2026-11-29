@@ -16,6 +16,10 @@ The judge workspace includes a fashion campaign expanding from organic distribut
 
 [Hosted application](https://clearframe-motion-2026.web.app) · [Source](https://github.com/PrathmeshAdsod/clearframe) · [Judge instructions](JUDGING.md)
 
+## Built during the hackathon
+
+The team built the release studio, local agreement vault, Firebase inference routes, collaborative review, rights evaluator, versioned release manifests and test harnesses for this entry. The three fictional campaigns, agreements, generated campaign imagery, synthesized score and edited campaign film were created for Clearframe. The app uses open-source Firebase, React, Vite, PDF.js, Zod and Lucide libraries and bundled fonts. [Source and asset credits](../THIRD_PARTY.md)
+
 ## Three-minute demonstration
 
 | Time | Screen action | Narration |
@@ -34,3 +38,15 @@ The judge workspace includes a fashion campaign expanding from organic distribut
 2. Record the application at 1440×900 or higher. Capture the returned source labels and the human review steps. Trim idle loading or model-download time. Keep the sign-off, original version, and access URL legible.
 3. Use the English narration above or English subtitles. Keep the final export below three minutes. Review the full export with sound and verify its link opens while signed out before submitting.
 4. Devpost requires a public YouTube video and a public, open-source repository. The official deadline is December 1, 2026 at 3:30 AM IST. The judging criteria are technological implementation, design, potential impact and quality of the idea. Select Web / Chrome. [Official rules](https://firebasehybridaihackathon.devpost.com/rules) · [Submission requirements](https://firebasehybridaihackathon.devpost.com/)
+
+### Reproduce the narrated recording
+
+Use a dedicated Chrome profile with a prepared model and the environment from the [verification guide](VERIFICATION.md). The capture runs a fresh fictional campaign through the hosted interface, waits for actual SDK responses and checks the exported V5 manifest. On Windows, the voice script uses the installed Microsoft Zira English voice. The final step needs Python, FFmpeg and FFprobe.
+
+~~~powershell
+./scripts/demo/voice.ps1
+node scripts/demo/capture.mjs
+python scripts/demo/assemble.py
+~~~
+
+The exported MP4 and English SRT are in `delivery/`. The screen recording uses English synthesized narration, captions and edited timing.

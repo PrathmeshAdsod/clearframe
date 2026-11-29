@@ -28,11 +28,15 @@ async function extractManual(page, sid) {
   await page.getByLabel("Interpretation").selectOption("grant");
   await page.getByLabel("Licensed territories").fill("*");
   await page.getByLabel("Licensed channels").fill("*");
-  await page.getByLabel("Licensed uses").fill("*");
+  await page
+    .getByLabel("Licensed uses")
+    .fill("Organic marketing, Paid advertising");
   await page.getByLabel("Valid from").fill("2027-01-01");
   await page.getByLabel("Valid until").fill("2027-12-31");
   if (sid === "talent-02") await page.getByLabel("Maximum days").fill("200");
-  await page.getByLabel("This amendment supersedes").check();
+  const predecessors = page.getByLabel("This amendment supersedes");
+  await expect(predecessors).toHaveCount(sid === "still-amend" ? 2 : 1);
+  for (const predecessor of await predecessors.all()) await predecessor.check();
   await page.getByRole("button", { name: "Preview exact disclosure" }).click();
   const preview = page.locator("pre");
   await expect(preview).toContainText(quote);
@@ -138,4 +142,67 @@ test("fresh studio, conflicting evidence, custom creation and new creative file"
   await expect(
     page.getByText("Missing evidence", { exact: true }),
   ).toBeVisible();
+});
+
+test("Still resolves a contradictory rider and preserves the conflicting revision", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("button", { name: "Campaigns", exact: true }).click();
+  await page.getByRole("button", { name: /Still Objects in Focus/ }).click();
+  await role(page, "reviewer");
+  await extractManual(page, "still-amend");
+  await page
+    .getByRole("button", { name: "Release center", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review and approve" }).click();
+  await page.getByRole("button", { name: "Sign version 3" }).click();
+  await expect(
+    page.getByRole("button", { name: "Export manifest" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Version 3", exact: true }).click();
+  await page.getByRole("button", { name: /Version 2 · evidence/i }).click();
+  await page.getByRole("button", { name: "Evidence", exact: true }).click();
+  await expect(
+    page.getByText("Conflicting evidence", { exact: true }),
+  ).toBeVisible();
+});
+
+test("Horizon replacement clears the Germany restriction and retains the original India manifest", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("button", { name: "Campaigns", exact: true }).click();
+  await page.getByRole("button", { name: /Horizon Beyond the City/ }).click();
+  await role(page, "editor");
+  await page.getByRole("button", { name: "Assets", exact: true }).click();
+  await page.getByRole("button", { name: /The courtyard Terraced/ }).click();
+  await page
+    .getByRole("button", { name: "Replace asset", exact: true })
+    .click();
+  await page.getByLabel("Media source").selectOption("dunes");
+  await page
+    .getByRole("button", { name: "Replace asset", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await role(page, "reviewer");
+  await page
+    .getByRole("button", { name: "Release center", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review and approve" }).click();
+  await page.getByRole("button", { name: "Sign version 3" }).click();
+  await expect(
+    page.getByRole("button", { name: "Export manifest" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Version 3", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Version 1 · Original brief/ })
+    .click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export manifest" }).click();
+  const first = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  expect(first.scope.territories).toEqual(["India"]);
+  expect(first.assets.some((asset) => asset.id === "courtyard")).toBe(true);
 });

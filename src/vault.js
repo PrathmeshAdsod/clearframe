@@ -2,9 +2,13 @@ import { evidenceSchema } from "./domain.js";
 import sample from "./fixtures.json";
 const database = () =>
   new Promise((ok, fail) => {
-    const r = indexedDB.open("clearframe.private-vault", 1);
-    r.onupgradeneeded = () =>
-      r.result.createObjectStore("documents", { keyPath: "id" });
+    const r = indexedDB.open("clearframe.private-vault", 2);
+    r.onupgradeneeded = () => {
+      const documents = r.result.objectStoreNames.contains("documents")
+        ? r.transaction.objectStore("documents")
+        : r.result.createObjectStore("documents", { keyPath: "id" });
+      documents.createIndex("owner", "owner");
+    };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => fail(r.error);
   });
@@ -21,13 +25,14 @@ async function access(mode, fn) {
       db.close();
       fail(tx.error);
     };
-    tx.onabort = () => fail(tx.error);
+    tx.onabort = () => {
+      db.close();
+      fail(tx.error);
+    };
   });
 }
 export async function listPrivate(owner) {
-  return (await access("readonly", (s) => s.getAll())).filter(
-    (d) => d.owner === owner,
-  );
+  return access("readonly", (s) => s.index("owner").getAll(owner));
 }
 export const savePrivate = (d) => access("readwrite", (s) => s.put(d));
 export const removePrivate = (id) => access("readwrite", (s) => s.delete(id));
