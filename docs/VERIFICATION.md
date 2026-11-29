@@ -2,7 +2,7 @@
 
 Tested on Windows with Chrome 158 on November 29, 2026. Automated browser runs exercise the normal user interface. Preloaded rights and signatures are labelled fictional historical records.
 
-Ten domain tests, two Firestore Rules tests and all ten hosted browser tests passed. The hosted suite includes recovery from a dropped initial sign-in request. The live inference qualification below is a separate run against the deployed Firebase project.
+Eleven domain tests, two Firestore Rules tests and all ten hosted browser tests passed. The hosted suite includes recovery from a dropped initial sign-in request. Separate runs used the actual local model and the deployed Firebase project. The studio and its release manifest also fit 320, 390 and 768 pixel viewport widths without horizontal page overflow.
 
 | Evidence | Observed result |
 | --- | --- |
@@ -21,6 +21,12 @@ Ten domain tests, two Firestore Rules tests and all ten hosted browser tests pas
 Chrome 158.0.8127.37 was also qualified with **Gemma 4 for Built-in AI** enabled in an isolated Windows profile. Chrome reported `gemma4_component` version `2026.11.3.1140` ready and `prompt_api_gemma4` available. On this profile the music amendment returned its exact rights clause, worldwide scope, organic and paid uses and 2027 dates with `ON_DEVICE`, online and offline. Each private run made zero cloud inference requests. An independent offline Canadian grant also matched its expected fields. The shared briefing returned `ON_DEVICE`, while cloud reconciliation returned `IN_CLOUD`.
 
 The published Web track names Gemini Nano 4. Another entrant asked about an SDK-confirmed on-device result backed by Chrome’s v3 component. Devpost staff relayed Firebase’s acceptance of the supported Firebase AI Logic SDK path and suggested enabling Chrome’s **Gemma 4 for Built-in AI** flag. The SDK reports the inference source. Chrome’s model broker identifies the actual installed component. [Official rules](https://firebasehybridaihackathon.devpost.com/rules) · [Devpost discussion](https://firebasehybridaihackathon.devpost.com/forum_topics/45895-web-track-verifying-gemini-nano-4-versus-chrome-s-v3nano-component) · [Devpost staff reply](https://discord.com/channels/861966823054639134/1570510897108222113/1570522613057593617)
+
+## Extraction quality
+
+The four independent offline agreements cover a dated Canadian grant, a German advertising exclusion, a 45-day licence and undecided publication rights. Each case compares a literal quote and six or seven fields against expectations. The default Chrome model returned four grounded quotes and matched 23 of 25 fields. It narrowed the channels in one grant and suggested uses that the undecided agreement left open.
+
+An early Gemma 4 run rejected two of four drafts during validation. We tightened the JSON output constraint and added conservative handling for empty scope lists. An empty dimension appears as **Unknown** and an affected grant requires clarification. With that change, two consecutive Gemma 4 runs matched 25 of 25 and 24 of 25 expected fields. Both returned the literal source for every clause. In the second run the model read a 45-day cap correctly but narrowed “all channels” to Website. Both runs identified the exclusion and undecided rights. A reviewer checks the clause and fields before sharing. [Measured runs](inference-results.json) · [Case definitions](../scripts/evaluate-clauses.mjs) · [On-device review screenshot](screenshots/local-extraction.jpg)
 
 ## Reproduce live inference
 

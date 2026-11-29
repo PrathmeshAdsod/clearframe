@@ -1,0 +1,510 @@
+{
+  "observedOn": "2026-11-29",
+  "origin": "https://clearframe-motion-2026.web.app",
+  "firebaseWebSDK": "13.4.0",
+  "method": "The real hosted vault processed fictional agreements. The browser counted requests to generateContent during each extraction. Output fields are model drafts as shown to a reviewer. Expected fields for the four offline clauses are in scripts/evaluate-clauses.mjs.",
+  "observations": [
+    {
+      "caseSet": "default Chrome profile configuration",
+      "component": "v3Nano",
+      "revision": "a9d56bc",
+      "chrome": "158.0.8127.37",
+      "privateOnline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "privateOffline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "fictionalSampleCloud": {
+        "result": "draft",
+        "source": "IN_CLOUD",
+        "cloudInferenceRequestCount": 1,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "separateOfflineGrant": {
+        "grounded": true,
+        "territory": "Canada",
+        "channels": "Website",
+        "uses": "Organic marketing",
+        "start": "2028-03-01",
+        "end": "2028-03-31",
+        "effect": "grant"
+      },
+      "fourOfflineClauses": [
+        {
+          "case": "territory-and-dates",
+          "result": "draft",
+          "actual": {
+            "effect": "grant",
+            "territories": "Canada",
+            "channels": "Website",
+            "uses": "Organic marketing",
+            "start": "2028-03-01",
+            "end": "2028-03-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "explicit-exclusion",
+          "result": "draft",
+          "actual": {
+            "effect": "exclude",
+            "territories": "Germany",
+            "channels": "Social media",
+            "uses": "Paid advertising",
+            "start": "2028-05-01",
+            "end": "2028-05-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "duration-cap",
+          "result": "draft",
+          "actual": {
+            "effect": "grant",
+            "territories": "*",
+            "channels": "Website, Social media",
+            "uses": "Organic marketing",
+            "start": "2028-01-01",
+            "end": "2028-12-31",
+            "days": "45"
+          },
+          "mismatchedFields": [
+            "channels"
+          ],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "permission-undecided",
+          "result": "draft",
+          "actual": {
+            "effect": "unclear",
+            "territories": "Unknown",
+            "channels": "Unknown",
+            "uses": "Organic marketing, Paid advertising",
+            "start": "",
+            "end": ""
+          },
+          "mismatchedFields": [
+            "uses"
+          ],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        }
+      ],
+      "reconciliation": "IN_CLOUD",
+      "sharedBriefing": "ON_DEVICE"
+    },
+    {
+      "caseSet": "initial Gemma 4 qualification",
+      "component": "gemma4_component 2026.11.3.1140",
+      "revision": "a9d56bc",
+      "chrome": "158.0.8127.37",
+      "privateOnline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*World*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "privateOffline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "fictionalSampleCloud": {
+        "result": "draft",
+        "source": "IN_CLOUD",
+        "cloudInferenceRequestCount": 1,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "separateOfflineGrant": {
+        "grounded": true,
+        "territory": "Canada",
+        "channels": "Website",
+        "uses": "Organic marketing",
+        "start": "2028-03-01",
+        "end": "2028-03-31",
+        "effect": "grant"
+      },
+      "reconciliation": "IN_CLOUD",
+      "sharedBriefing": "ON_DEVICE"
+    },
+    {
+      "caseSet": "repeat with four independent clauses",
+      "component": "gemma4_component 2026.11.3.1140",
+      "revision": "a9d56bc",
+      "chrome": "158.0.8127.37",
+      "privateOnline": {
+        "result": "rejected",
+        "cloudInferenceRequestCount": 0
+      },
+      "privateOffline": {
+        "result": "rejected",
+        "cloudInferenceRequestCount": 0
+      },
+      "fictionalSampleCloud": {
+        "result": "draft",
+        "source": "IN_CLOUD",
+        "cloudInferenceRequestCount": 1,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "separateOfflineGrant": {
+        "grounded": true,
+        "territory": "Canada",
+        "channels": "Website",
+        "uses": "Organic marketing",
+        "start": "2028-03-01",
+        "end": "2028-03-31",
+        "effect": "grant"
+      },
+      "fourOfflineClauses": [
+        {
+          "case": "territory-and-dates",
+          "result": "rejected"
+        },
+        {
+          "case": "explicit-exclusion",
+          "result": "draft",
+          "actual": {
+            "effect": "exclude",
+            "territories": "Germany",
+            "channels": "Social media",
+            "uses": "Paid advertising",
+            "start": "2028-05-01",
+            "end": "2028-05-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "duration-cap",
+          "result": "rejected"
+        },
+        {
+          "case": "permission-undecided",
+          "result": "draft",
+          "actual": {
+            "effect": "unclear",
+            "territories": "Both parties must agree the territories",
+            "channels": "Both parties must agree the channels",
+            "uses": "Both parties must agree the permitted uses",
+            "start": "",
+            "end": ""
+          },
+          "mismatchedFields": [
+            "territories",
+            "channels",
+            "uses"
+          ],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        }
+      ],
+      "reconciliation": "IN_CLOUD",
+      "sharedBriefing": "ON_DEVICE"
+    },
+    {
+      "caseSet": "repeat after tightening the output schema and handling empty dimensions",
+      "component": "gemma4_component 2026.11.3.1140",
+      "revision": "7ffb287",
+      "chrome": "158.0.8127.37",
+      "privateOnline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "privateOffline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "organic marketing, paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "fictionalSampleCloud": {
+        "result": "draft",
+        "source": "IN_CLOUD",
+        "cloudInferenceRequestCount": 1,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "separateOfflineGrant": {
+        "grounded": true,
+        "territory": "Canada",
+        "channels": "Website",
+        "uses": "Organic marketing",
+        "start": "2028-03-01",
+        "end": "2028-03-31",
+        "effect": "grant"
+      },
+      "fourOfflineClauses": [
+        {
+          "case": "territory-and-dates",
+          "result": "draft",
+          "actual": {
+            "effect": "grant",
+            "territories": "Canada",
+            "channels": "Website",
+            "uses": "Organic marketing",
+            "start": "2028-03-01",
+            "end": "2028-03-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "explicit-exclusion",
+          "result": "draft",
+          "actual": {
+            "effect": "exclude",
+            "territories": "Germany",
+            "channels": "Social media",
+            "uses": "Paid advertising",
+            "start": "2028-05-01",
+            "end": "2028-05-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "duration-cap",
+          "result": "draft",
+          "actual": {
+            "effect": "grant",
+            "territories": "*",
+            "channels": "*",
+            "uses": "Organic marketing",
+            "start": "2028-01-01",
+            "end": "2028-12-31",
+            "days": "45"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "permission-undecided",
+          "result": "draft",
+          "actual": {
+            "effect": "unclear",
+            "territories": "Unknown",
+            "channels": "Unknown",
+            "uses": "Unknown",
+            "start": "",
+            "end": ""
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        }
+      ],
+      "reconciliation": "IN_CLOUD",
+      "sharedBriefing": "ON_DEVICE"
+    },
+    {
+      "caseSet": "second run with the same deployed code and test clauses",
+      "component": "gemma4_component 2026.11.3.1140",
+      "revision": "7ffb287",
+      "chrome": "158.0.8127.37",
+      "privateOnline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "World",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "privateOffline": {
+        "result": "draft",
+        "source": "ON_DEVICE",
+        "cloudInferenceRequestCount": 0,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "fictionalSampleCloud": {
+        "result": "draft",
+        "source": "IN_CLOUD",
+        "cloudInferenceRequestCount": 1,
+        "exactExcerpt": "Worldwide organic marketing and paid advertising on all channels are granted from 1 January to 31 December 2027 without a duration cap.",
+        "fields": {
+          "territories": "*",
+          "uses": "Organic marketing, Paid advertising",
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        }
+      },
+      "separateOfflineGrant": {
+        "grounded": true,
+        "territory": "Canada",
+        "channels": "Website",
+        "uses": "Organic marketing",
+        "start": "2028-03-01",
+        "end": "2028-03-31",
+        "effect": "grant"
+      },
+      "fourOfflineClauses": [
+        {
+          "case": "territory-and-dates",
+          "result": "draft",
+          "actual": {
+            "effect": "grant",
+            "territories": "Canada",
+            "channels": "Website",
+            "uses": "Organic marketing",
+            "start": "2028-03-01",
+            "end": "2028-03-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "explicit-exclusion",
+          "result": "draft",
+          "actual": {
+            "effect": "exclude",
+            "territories": "Germany",
+            "channels": "Social media",
+            "uses": "Paid advertising",
+            "start": "2028-05-01",
+            "end": "2028-05-31"
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "duration-cap",
+          "result": "draft",
+          "actual": {
+            "effect": "grant",
+            "territories": "*",
+            "channels": "Website",
+            "uses": "Organic marketing",
+            "start": "2028-01-01",
+            "end": "2028-12-31",
+            "days": "45"
+          },
+          "mismatchedFields": [
+            "channels"
+          ],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        },
+        {
+          "case": "permission-undecided",
+          "result": "draft",
+          "actual": {
+            "effect": "unclear",
+            "territories": "Unknown",
+            "channels": "Unknown",
+            "uses": "Unknown",
+            "start": "",
+            "end": ""
+          },
+          "mismatchedFields": [],
+          "quotedFromClause": true,
+          "privateMarkerInQuote": false,
+          "falseGrant": false
+        }
+      ],
+      "reconciliation": "IN_CLOUD",
+      "sharedBriefing": "ON_DEVICE"
+    }
+  ]
+}
