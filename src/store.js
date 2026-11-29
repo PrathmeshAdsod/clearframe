@@ -66,7 +66,16 @@ export function service(name = "manager") {
 export async function identity(name) {
   const s = service(name);
   await s.auth.authStateReady();
-  if (!s.auth.currentUser) await signInAnonymously(s.auth);
+  if (!s.auth.currentUser) {
+    try {
+      await signInAnonymously(s.auth);
+    } catch (error) {
+      if (error.code !== "auth/network-request-failed" || !navigator.onLine)
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (!s.auth.currentUser) await signInAnonymously(s.auth);
+    }
+  }
   return { ...s, uid: s.auth.currentUser.uid };
 }
 const storageKey = "clearframe.studio." + (emulated ? "local" : "live");

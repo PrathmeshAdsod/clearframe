@@ -95,6 +95,10 @@ test("AUREN expansion, confidential review, separate identities, replacement and
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export manifest" }).click();
   const doc = JSON.parse(await readFile(await (await pending).path(), "utf8"));
+  await page.getByText("Inspect release manifest", { exact: true }).click();
+  expect(
+    JSON.parse(await page.getByLabel("Release manifest JSON").innerText()),
+  ).toEqual(doc);
   expect(doc.version).toBe(5);
   expect(doc.checks.every((x) => x.status === "satisfied")).toBeTruthy();
   expect(JSON.stringify(doc)).not.toContain("48,750");

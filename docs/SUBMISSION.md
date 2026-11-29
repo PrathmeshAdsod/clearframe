@@ -49,4 +49,4 @@ node scripts/demo/capture.mjs
 python scripts/demo/assemble.py
 ~~~
 
-The exported MP4 and English SRT are in `delivery/`. The screen recording uses English synthesized narration, captions and edited timing.
+The exported MP4 and English SRT are in `delivery/`. The screen recording uses English synthesized narration, captions and edited timing. The released walkthrough takes approximately 2 minutes 38 seconds.

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { evaluateClauses } from "./evaluate-clauses.mjs";
 const url =
   process.env.CLEARFRAME_URL || "https://clearframe-motion-2026.web.app";
 // Playwright disables Chrome's component updater and model hints by default.
@@ -155,7 +156,11 @@ try {
       if (key === "deviceOffline") await ctx.setOffline(false);
     }
     console.log(key, JSON.stringify(outcomes[key]));
-    await page.getByRole("button", { name: "Open fictional sample" }).click();
+    if (key !== "fixtureCloud") {
+      await page.getByRole("button", { name: "Open fictional sample" }).click();
+      await page.locator("input[type=file]:enabled").waitFor();
+      await page.getByText(/Extraction source ·/).waitFor({ state: "hidden" });
+    }
   }
   if (process.env.CLEARFRAME_TEST_OFFLINE) {
     const passage =
@@ -163,6 +168,7 @@ try {
     const filename = "fictional-independent-consent.txt";
     await ctx.setOffline(true);
     try {
+      await page.locator("input[type=file]:enabled").waitFor();
       await page.getByLabel("Import private agreement").setInputFiles({
         name: filename,
         mimeType: "text/plain",
@@ -188,7 +194,13 @@ try {
         .click();
       await page
         .getByText("Extraction source · ON_DEVICE", { exact: true })
+        .or(page.getByRole("alert"))
+        .first()
         .waitFor();
+      if (await page.getByRole("alert").count())
+        throw Error(
+          "Independent offline extraction: " + (await errorText()).join(" "),
+        );
       const field = (name) => page.getByLabel(name).inputValue();
       const quote = await field("Exact excerpt to share");
       outcomes.independentOffline = {
@@ -208,11 +220,16 @@ try {
       await ctx.setOffline(false);
     }
   }
+  if (process.env.CLEARFRAME_EVALUATE_CLAUSES) {
+    outcomes.clauseEvaluation = await evaluateClauses(page, ctx);
+    console.log("clauseEvaluation", JSON.stringify(outcomes.clauseEvaluation));
+  }
   await page.getByRole("button", { name: "Evidence", exact: true }).click();
   for (const [key, label] of [
     ["reconciliation", "Reconcile in cloud"],
     ["hybrid", "Generate hybrid briefing"],
   ]) {
+    const previousNotes = await page.locator(".inset small").count();
     await page.getByRole("button", { name: "Inspect shared input" }).click();
     await page.getByRole("button", { name: label, exact: true }).click();
     try {
@@ -222,6 +239,12 @@ try {
           !!document.querySelector("dialog [role=alert]"),
       );
       const err = await errorText();
+      if (!err.length)
+        await page.waitForFunction(
+          (count) => document.querySelectorAll(".inset small").length > count,
+          previousNotes,
+          { timeout: 60000 },
+        );
       outcomes[key] = {
         error: err[0],
         advisory: await page

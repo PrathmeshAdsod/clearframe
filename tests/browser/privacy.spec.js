@@ -1,4 +1,24 @@
 import { test, expect } from "@playwright/test";
+
+test("first sign-in recovers from a transient connection failure", async ({
+  page,
+}) => {
+  let disconnected = false;
+  await page.route(
+    (url) => url.pathname.endsWith("/accounts:signUp"),
+    (route) => {
+      disconnected = true;
+      return route.abort("connectionreset");
+    },
+    { times: 1 },
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Approved for release." }),
+  ).toBeVisible();
+  expect(disconnected).toBe(true);
+});
 const launch = async (page) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open judge workspace" }).click();
@@ -27,13 +47,11 @@ test("uploaded agreement stays private, rejected excerpt stays local, vault foll
   await page
     .getByRole("button", { name: "Private vault", exact: true })
     .click();
-  await page
-    .getByLabel("Import private agreement")
-    .setInputFiles({
-      name: "local-agreement.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Page one. India only. PRIVATE_TEST_FEE 15240."),
-    });
+  await page.getByLabel("Import private agreement").setInputFiles({
+    name: "local-agreement.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Page one. India only. PRIVATE_TEST_FEE 15240."),
+  });
   await expect(page.getByLabel("Source text")).toHaveValue(/PRIVATE_TEST_FEE/);
   await expect(
     page.getByRole("button", { name: "Extract fictional sample in cloud" }),

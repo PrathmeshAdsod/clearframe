@@ -114,7 +114,9 @@ async function deviceResult() {
     .waitFor({ timeout: 180000 });
   await p
     .getByText("Extraction source · ON_DEVICE", { exact: true })
-    .scrollIntoViewIfNeeded();
+    .evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
   await hold(1500);
 }
 async function confirmTerms(sid) {
@@ -143,6 +145,12 @@ try {
     waitUntil: "domcontentloaded",
     timeout: 90000,
   });
+  try {
+    await button("Open judge workspace").waitFor({ timeout: 30000 });
+  } catch (error) {
+    if (error.name !== "TimeoutError") throw error;
+    await p.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  }
   await click("Open judge workspace");
   await p.getByRole("heading", { name: "Motion 2027" }).waitFor();
   await click("Campaigns");
@@ -183,6 +191,10 @@ try {
   await actRole("producer");
   await start("private");
   await source("music-02");
+  await p.getByLabel("Source text").evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await hold(1200);
   await hold();
   await deviceResult();
   await end();
@@ -196,7 +208,10 @@ try {
   await hold(1100);
   await click("Reconcile in cloud");
   await p.getByRole("dialog").waitFor({ state: "hidden", timeout: 120000 });
-  await p.locator(".inset").last().scrollIntoViewIfNeeded();
+  await p
+    .getByText(/IN_CLOUD · Advisory/)
+    .first()
+    .scrollIntoViewIfNeeded();
   await hold(1500);
   await end();
   await actRole("editor");
@@ -227,6 +242,9 @@ try {
   const m = JSON.parse(await readFile(await file.path(), "utf8"));
   if (m.version !== 5 || m.checks.some((r) => r.status !== "satisfied"))
     throw Error("Manifest does not match the approved release");
+  await p.getByText("Inspect release manifest", { exact: true }).click();
+  await p.getByLabel("Release manifest JSON").scrollIntoViewIfNeeded();
+  await hold(1600);
   await click("Version 5");
   await p.getByRole("button", { name: /Version 1 · Original brief/ }).click();
   await hold();
@@ -234,7 +252,7 @@ try {
   await start("access");
   await click("Campaigns");
   await hold(1600);
-  await p.goto(origin);
+  await p.goto(origin, { waitUntil: "domcontentloaded", timeout: 90000 });
   await button("Open judge workspace").waitFor();
   await hold(1400);
   await end();

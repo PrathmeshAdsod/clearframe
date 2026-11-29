@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { groundDraftTerms } from "../src/extraction.js";
 import {
   check,
   apply,
@@ -14,6 +15,31 @@ import {
 } from "../src/domain.js";
 const { fixtures } = JSON.parse(await readFile("src/fixtures.json", "utf8"));
 const { auren, still, horizon } = fixtures;
+test("unrestricted draft dimensions need an explicit source phrase", () => {
+  const draft = {
+    effect: "grant",
+    territories: ["Worldwide"],
+    channels: ["*"],
+    uses: ["Organic marketing"],
+  };
+  const source = "Worldwide organic marketing on the website is authorized.";
+  const marked = groundDraftTerms(draft, source);
+  assert.equal(marked.effect, "unclear");
+  assert.deepEqual(marked.channels, ["Unknown"]);
+  assert.deepEqual(marked.territories, ["*"]);
+  assert.deepEqual(draft.channels, ["*"]);
+  assert.deepEqual(
+    groundDraftTerms(
+      { ...draft, channels: ["Website"] },
+      "All channels worldwide",
+    ),
+    {
+      ...draft,
+      territories: ["*"],
+      channels: ["Website"],
+    },
+  );
+});
 const command = (state, type, data, role) =>
   apply(state, {
     type,

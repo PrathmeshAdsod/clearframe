@@ -78,7 +78,12 @@ const fmt = (x) =>
     year: "numeric",
     timeZone: "UTC",
   });
-const message = (e) => (e instanceof Error ? e.message : String(e));
+const message = (e) =>
+  e?.code === "auth/network-request-failed"
+    ? "The sign-in service could not be reached. Check your connection and try again."
+    : e instanceof Error
+      ? e.message
+      : String(e);
 const Logo = () => (
   <span className="brand">
     <img alt="" src="/mark.svg" />
@@ -689,6 +694,14 @@ function App() {
               · Clearframe supports human decisions. Legal clearance remains
               with the releasing team.
             </p>
+            {state.release && available && (
+              <details key={state.version}>
+                <summary>Inspect release manifest</summary>
+                <pre aria-label="Release manifest JSON">
+                  {JSON.stringify(manifest(state), null, 2)}
+                </pre>
+              </details>
+            )}
             <div className="tablewrap">
               <table>
                 <thead>

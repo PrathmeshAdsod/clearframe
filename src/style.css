@@ -840,3 +840,8 @@ pre {
     flex-wrap: wrap;
   }
 }
+@media (max-width: 380px) {
+  header {
+    flex-wrap: wrap;
+  }
+}

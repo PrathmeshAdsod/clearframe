@@ -2,7 +2,7 @@
 
 Tested on Windows with Chrome 158 on November 29, 2026. Automated browser runs exercise the normal user interface. Preloaded rights and signatures are labelled fictional historical records.
 
-Nine domain tests, two Firestore Rules tests and all nine hosted browser tests passed. The live inference qualification below is a separate run against the deployed Firebase project.
+Ten domain tests, two Firestore Rules tests and all ten hosted browser tests passed. The hosted suite includes recovery from a dropped initial sign-in request. The live inference qualification below is a separate run against the deployed Firebase project.
 
 | Evidence | Observed result |
 | --- | --- |
@@ -18,6 +18,8 @@ Nine domain tests, two Firestore Rules tests and all nine hosted browser tests p
 
 ## Web track model guidance
 
+Chrome 158.0.8127.37 was also qualified with **Gemma 4 for Built-in AI** enabled in an isolated Windows profile. Chrome reported `gemma4_component` version `2026.11.3.1140` ready and `prompt_api_gemma4` available. On this profile the music amendment returned its exact rights clause, worldwide scope, organic and paid uses and 2027 dates with `ON_DEVICE`, online and offline. Each private run made zero cloud inference requests. An independent offline Canadian grant also matched its expected fields. The shared briefing returned `ON_DEVICE`, while cloud reconciliation returned `IN_CLOUD`.
+
 The published Web track names Gemini Nano 4. Another entrant asked about an SDK-confirmed on-device result backed by Chrome’s v3 component. Devpost staff relayed Firebase’s acceptance of the supported Firebase AI Logic SDK path and suggested enabling Chrome’s **Gemma 4 for Built-in AI** flag. The SDK reports the inference source. Chrome’s model broker identifies the actual installed component. [Official rules](https://firebasehybridaihackathon.devpost.com/rules) · [Devpost discussion](https://firebasehybridaihackathon.devpost.com/forum_topics/45895-web-track-verifying-gemini-nano-4-versus-chrome-s-v3nano-component) · [Devpost staff reply](https://discord.com/channels/861966823054639134/1570510897108222113/1570522613057593617)
 
 ## Reproduce live inference
@@ -28,9 +30,12 @@ Use a real Firebase project, production App Check provider, and a supported desk
 $env:CLEARFRAME_CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $env:CLEARFRAME_PREPARE = '1'
 $env:CLEARFRAME_TEST_OFFLINE = '1'
+$env:CLEARFRAME_EVALUATE_CLAUSES = '1'
 node scripts/qualify-inference.mjs
 ~~~
 
 Without `CLEARFRAME_CHROME`, the harness tests an ordinary Playwright-launched Chrome and its available fallback route. Set `CLEARFRAME_QA_PROFILE` to a dedicated test directory to retain model downloads between runs. Do not use your personal Chrome profile.
 
 For the hosted browser suite, set `CLEARFRAME_URL` to the deployment and `CLEARFRAME_BUILT=1` to include offline reload. The local development server intentionally excludes the production service worker.
+
+The optional clause evaluation imports four independently written, fictional clauses into an offline vault. It compares the resulting draft with explicit field expectations for a dated grant, a paid-media exclusion, a duration cap and undecided rights. The report records rejected drafts, individual field mismatches and whether the quoted text came from the rights clause. The evaluator never approves or shares a draft.

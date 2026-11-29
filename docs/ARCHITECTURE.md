@@ -26,6 +26,8 @@ The private frame loads its own Firebase instance. Its Content Security Policy p
 
 ### What crosses the boundary
 
+An extracted unrestricted dimension needs support in the literal quotation. If the draft proposes a wildcard without a matching scope phrase, Clearframe marks that dimension unknown and returns a proposed grant to human review as unclear. An enumerated list stays as narrow as the extraction returned. A reviewer can inspect the agreement and correct any field before sharing it.
+
 Only the explicit disclosure schema is accepted. It contains a reviewer, chosen shared source label and title, fingerprint, section reference, exact excerpt, normalized conditions, permission key, and any superseded record IDs. An upload of a private agreement has no corresponding shared attachment. A reviewer is responsible for removing private material from the excerpt and shared labels. Reviewed free text can contain sensitive material if deliberately disclosed.
 
 Cloud reconciliation receives the current scope, asset identifiers and dependencies, the reviewed clauses including their amendment lineage, and the deterministic outcomes. The shared briefing receives only the scope and status of asset checks. The fictional cloud demonstration reopens one bundled fixture by ID and never receives a privately uploaded file. Firebase Remote Config selects the cloud model. App Check uses a reCAPTCHA Enterprise key restricted to the deployment domains. No debug token is embedded.
