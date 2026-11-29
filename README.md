@@ -48,7 +48,7 @@ The rules command starts its own Firestore emulator. If the development emulator
 
 ## Deploy your own studio
 
-1. Create a new Firebase project and register a Web app. Replace `src/firebase-config.json` with its public Web configuration. Change the project alias in `.firebaserc`.
+1. Create a new Firebase project and register a Web app. Firebase Hosting supplies its Web configuration at runtime through its reserved initialization endpoint. Change the project alias in `.firebaserc`.
 2. Create a Firestore database. Run `firebase init ailogic --project YOUR_PROJECT` and select the registered Web app. Choose the Gemini Developer API. Register a reCAPTCHA Enterprise score key for your hosting domains in Firebase App Check.
 3. Set `VITE_APP_CHECK_SITE_KEY` to that public site key. Set `VITE_EMULATORS` to `0`. Firebase automatically enforces App Check for AI Logic in new projects. Verify enforcement in the Firebase console before inviting users.
 4. Run `npm run build`, then `firebase deploy --only "auth,firestore:rules,remoteconfig,hosting" --project YOUR_PROJECT`. Clearframe uses permissioned Firestore chunks for small shared creative uploads, so deployment requires no additional storage bucket. The upload limit is 8 MiB per file.

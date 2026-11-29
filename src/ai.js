@@ -200,7 +200,7 @@ export async function extractPrivate(app, text, progress) {
       else if (typeof data.progress === "number") progress?.(data.progress);
     };
     frame.contentWindow.postMessage(
-      { kind: "private-extraction", text },
+      { kind: "private-extraction", text, config: app.options },
       location.origin,
       [port.port2],
     );

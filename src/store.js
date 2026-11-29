@@ -21,7 +21,7 @@ import {
   Bytes,
   connectFirestoreEmulator,
 } from "firebase/firestore";
-import config from "./firebase-config.json";
+import { webConfig } from "./runtime-config.js";
 import data from "./fixtures.json";
 import { roles, empty, apply } from "./domain.js";
 const emulated = import.meta.env.VITE_EMULATORS === "1";
@@ -31,6 +31,7 @@ export const siteKey =
   "6LcZ2TcuAAAAAI_Z_xp8pzaCFnBQlNHgEcXiE6kJ";
 export const id = () => crypto.randomUUID();
 export function service(name = "manager") {
+  const config = webConfig();
   if (services.has(name)) return services.get(name);
   const appName = "clearframe-" + (emulated ? "local-" : "") + name;
   const app =

@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
-import config from "./firebase-config.json";
+
 import { extractInsideDeviceFrame } from "./ai.js";
-const app = initializeApp(config, "isolated-device");
+let app;
 window.addEventListener("message", async (event) => {
   if (
     event.origin !== location.origin ||
@@ -12,6 +12,7 @@ window.addEventListener("message", async (event) => {
   const port = event.ports[0];
   if (!port) return;
   try {
+    app ??= initializeApp(event.data.config, "isolated-device");
     const result = await extractInsideDeviceFrame(app, event.data.text, (v) =>
       port.postMessage({ progress: v }),
     );

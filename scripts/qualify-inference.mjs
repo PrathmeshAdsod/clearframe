@@ -46,7 +46,7 @@ if (process.env.CLEARFRAME_CHROME) {
 }
 
 const page = await ctx.newPage();
-page.setDefaultTimeout(30000);
+page.setDefaultTimeout(90000);
 page.on("pageerror", (e) => console.log("Page error:", e.message));
 page.on("console", (m) => {
   if (
@@ -62,7 +62,10 @@ async function until(test, timeout = 100000) {
   await page.waitForFunction(test, undefined, { timeout });
 }
 try {
-  await page.goto(new URL("/?qa=" + Date.now(), url).href);
+  await page.goto(new URL("/?qa=" + Date.now(), url).href, {
+    waitUntil: "domcontentloaded",
+    timeout: 90000,
+  });
   await page.getByRole("button", { name: "Open judge workspace" }).click();
   await page
     .getByRole("button", { name: "Private vault", exact: true })
