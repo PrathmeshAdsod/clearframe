@@ -1,34 +1,52 @@
 # Clearframe · Web / Chrome
 
-**Can we release this cut?** Clearframe connects the exact campaign version to the rights, evidence and person behind its release decision.
+## Which campaign assets can we release, where and for how long?
 
-## The project
+Before a creative team launches a campaign, someone has to establish whether each photograph, performance and soundtrack is cleared for the planned use. A month later, the same work might become a paid ad, enter a new market or run past a licence expiry. A sign-off for the original campaign answers only part of the new question.
 
-A client approves a fashion film for thirty days of organic marketing in India. The next request sounds small. Can the same film run as a paid ad in France and Germany for six months? The edit has barely changed. The permissions needed to run it have.
+The editor can identify the files in the cut. The producer has the agreements. Marketing knows the channels, markets and dates. Asking everyone to forward their contracts puts fees and unrelated terms in front of people who only need one clause. A reviewer still has to connect that clause to the right asset and version.
 
-In an agency or an in-house brand studio, marketing sets the rollout, the editor knows which assets made the cut, and the producer holds the agreements. One agreement may contain both the clause everyone needs and a fee or settlement contact that belongs in a private file. The rights reviewer needs the source behind each decision.
+## Who needs the answer?
 
-Clearframe lets that team work in one versioned campaign. A contributor opens an agreement in a private browser vault, checks a proposed interpretation against the original wording, and previews the exact disclosure. The team can trace a permission back to the excerpt, scope, source fingerprint and reviewer. An editor can replace a restricted image. A marketing lead can revise the distribution plan. Each change gets its own version. The rights reviewer can sign once every declared asset permission is satisfied and export the manifest for that version.
+Clearframe is built for creative agencies and in-house brand studios that release work across channels or reuse it across markets. The marketing lead sets the distribution plan, the editor identifies the creative assets, the producer verifies contributor permissions, and the rights reviewer signs the decision. Each can work from a separate account in the same workspace.
 
-The product supports persistent team accounts, invitations and campaigns created from scratch. Three fictional campaigns also give visitors an immediate way to try an expansion, a contradictory rider or a restricted location image. [Open Clearframe](https://clearframe-motion-2026.web.app) · [Judge walkthrough](JUDGING.md)
+## One release decision for one campaign version
 
-## Why hybrid AI
+A team can start from an empty workspace, invite colleagues, create a campaign and upload its own creative files and agreements. An asset can depend on several permissions. A finished film, for example, can require music, performance and photography rights.
 
-The producer needs assistance *before* deciding what anyone else may see. Firebase AI Logic runs the private extraction in a network-restricted frame with `ONLY_ON_DEVICE`. Clearframe verifies the SDK's returned inference source and checks that the proposed quote exists in the selected passage. The contributor can correct or reject the draft. An unavailable local model leaves manual review available.
+Clearframe checks the declared dependencies against the intended use, territories, channels and dates. Changing the scope, an asset or its supporting evidence produces a new version. Once every declared permission is satisfied, the rights reviewer can sign and export a manifest linking that version to its scope, assets and reviewed excerpts. The previous release keeps its own decision.
 
-The cloud has a different job. A contributor can inspect the campaign packet containing the shared scope, asset dependencies, verified excerpts and checks. Gemini reconciles those records through `ONLY_IN_CLOUD` and returns an advisory with its inference source. The original private upload stays in the contributor's browser. A separate team briefing uses `PREFER_ON_DEVICE` on already-shared facts. Deterministic rules evaluate the declared permissions, and a human reviewer signs the release. [Runtime implementation](../src/ai.js) · [Architecture and disclosure boundary](ARCHITECTURE.md) · [Observed model results](VERIFICATION.md)
+## Why hybrid AI belongs here
 
-## What was built
+The producer needs help finding the relevant clause *before* deciding what to share. Firebase AI Logic runs the private extraction on the device. The app checks that the returned quote appears in the source. The producer checks the interpretation, corrects it if necessary, and previews the exact disclosure. The original agreement stays in that contributor’s browser.
 
-The studio, private agreement vault, inference routes, role-based collaboration, evaluator, version history and JSON release manifest were built for this entry. The original campaign imagery, score, fictional agreements and creative film were produced for Clearframe. The app uses React, Vite, Firebase Authentication, Firestore, App Check, Remote Config, Firebase Hosting, PDF.js, Zod and Lucide. Automated tests exercise the domain, Firestore permissions and browser workflows. The repository includes the source and local emulator setup. [Source](https://github.com/PrathmeshAdsod/clearframe) · [Apache 2.0 license](../LICENSE) · [Asset and dependency credits](../THIRD_PARTY.md)
+The cloud comparison starts with the team’s shared facts. Gemini compares the approved evidence, including amendments, against the assets and release plan. Its finding is advisory. The interface shows where inference ran, deterministic checks govern readiness, and the rights reviewer owns the signature.
 
-## Instructions for judges
+I built the collaborative studio in React, with Firebase Authentication for team accounts and Firestore rules to enforce workspace roles. Clearframe's release evaluator tracks which permissions each asset needs and preserves each signed decision. The export ties those checks back to the reviewed evidence.
 
-Open the hosted studio in desktop Chrome. Select **Explore sample workspace** for an isolated copy of the fictional campaigns. In Motion 2027, edit the use and territories, open the producer's soundtrack amendment, and inspect what leaves the device before sharing it. The cloud comparison and release manifest are under **Evidence** and **Release center**. For your own campaign, choose **Create workspace**, register, and invite a second account under **Team**. No shared credentials are needed. Private AI extraction requires a supported Chrome profile with a prepared model. [Hosted studio](https://clearframe-motion-2026.web.app) · [Full judge walkthrough](JUDGING.md)
+## A worked example and a fresh start
+
+The film follows one fictional fashion campaign. Expanding an India release to six months of paid distribution in France and Germany opens three gaps. The producer verifies a worldwide soundtrack amendment. The editor replaces an India-only photograph. The reviewer checks a 200-day performance extension against the 181-day run. All 25 declared asset-permission checks pass on V5. The signed V1 is still available.
+
+At **1:53**, the film leaves that example. A studio owner creates a new campaign, an editor joins from a second browser and uploads a photograph, and the owner sees it in the shared library. Anyone can take that path with their own work.
+
+## What testing changed
+
+In one offline evaluation the model found the exact wording of a 45-day licence but interpreted “all channels” as Website. That is why Clearframe shows the source and the editable interpretation together. Another regression test caught a worldwide grant clearing a release whose requested territory was still unknown. The evaluator now requires clarification.
+
+The verification record includes live device and cloud inference, cross-browser team access, offline source review, and export of a signed release from a new campaign. [Verification record](https://github.com/PrathmeshAdsod/clearframe/blob/main/docs/VERIFICATION.md)
+
+## Where Clearframe goes next
+
+The next step is to evaluate reuse requests with producers and rights reviewers using agreements they already work with. Three questions matter. How long does it take to reach a decision after the brief changes? Which proposed fields do reviewers correct? Can a teammate reconstruct the approval from the exported manifest? The first proposed extension is an expiry alert that identifies the affected campaign versions and the evidence that needs renewal.
+
+## Try it with your own campaign
+
+Choose **Create workspace** to register, start a campaign and invite a colleague. Choose **Explore sample workspace** for an immediate walkthrough of three fictional campaigns. Both use the same release workflow. [Open Clearframe](https://clearframe-motion-2026.web.app) · [Judge walkthrough](https://github.com/PrathmeshAdsod/clearframe/blob/main/docs/JUDGING.md)
 
 ## Demonstration film
 
-The English review cut runs 2 minutes 17 seconds. It uses a recording of the hosted application, original campaign media, editorial overlays, English neural narration, open captions and the campaign's own score. The separate account sequence was recorded with two accounts in independent browser contexts. The rights scenarios and names in both sequences are fictional.
+[Watch the 2:17 English demonstration](https://youtu.be/DLaz_21l_jQ). It uses a recording of the hosted application, original campaign media, editorial overlays, English neural narration, open captions and the campaign's own score. The separate account sequence was recorded with two accounts in independent browser contexts. The rights scenarios and names in both sequences are fictional.
 
 | Time | On screen |
 | --- | --- |

@@ -1,24 +1,47 @@
 # Clearframe
 
-**Can we release this cut?** Clearframe helps producers, editors, marketing leads, and rights reviewers decide whether a particular campaign version can run for a specific use, territory, channel, and period. A confidential agreement stays in the contributor’s browser. The team sees the clause and conditions that contributor explicitly verifies and shares.
+**Can we release this cut?** Creative agencies and in-house brand studios reuse campaign assets across markets, channels and time periods. A previous approval can stop being applicable when the team buys paid media, extends a run, replaces a photograph or adds a territory. Clearframe connects each proposed release to its exact assets, the permissions they require, the clauses supporting them, and the person who signed off.
 
-[Open the release studio](https://clearframe-motion-2026.web.app) · [Judge walkthrough](docs/JUDGING.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Demo and submission materials](docs/SUBMISSION.md)
+[Open the release studio](https://clearframe-motion-2026.web.app) · [Watch the 2:17 demo](https://youtu.be/DLaz_21l_jQ) · [Run locally](#run-locally) · [Judge walkthrough](docs/JUDGING.md)
 
-![Motion 2027 release workspace](docs/screenshots/campaign.png)
+![The release center for the fictional Motion 2027 campaign shows a signed V5 with 25 declared asset permissions satisfied and an exportable manifest.](docs/media/signed-release.jpg)
 
-## Try it
+## Try Clearframe
 
-Select **Create workspace** to register with email and password, name your workspace and create your first campaign. Use **Sign in** to return from another browser. Under **Team**, the owner can create a single-use invitation with a role for a colleague. Shared campaigns, assets and verified disclosures follow the account. The original agreement stays in the private vault of the browser where it was imported. [Open Clearframe](https://clearframe-motion-2026.web.app)
+**Bring your own campaign.** Choose **Create workspace**, register with email and password, and name the workspace. Use **New campaign** to set your release scope. Under **Team**, invite a colleague with an assigned role. The editor can upload a creative file and list its required permissions. A producer or reviewer can import a supporting agreement into their private vault and share a verified clause. Shared assets and campaign history follow the account across browsers. The original agreement stays in the browser where its contributor imported it.
 
-For a hands-on evaluation, select **Explore sample workspace**. Each browser gets an isolated studio with three fictional campaigns and four separately authenticated sample roles. This path needs no registration. Both paths use the same release workflow. Private AI extraction needs a supported desktop Chrome and a local model download.
+**Explore immediately.** Choose **Explore sample workspace** for an isolated copy of three fictional campaigns. You can change their scope, replace an asset, review amendments, or create another campaign. Both entry points use the same release engine. [Hosted application](https://clearframe-motion-2026.web.app)
 
-| Campaign | Test |
-| --- | --- |
-| AUREN · Motion 2027 | Expand a signed India campaign to six months of paid distribution. Resolve the talent, soundtrack, and architectural image permissions. |
-| Still · Objects in Focus | Examine a master photography grant and a conflicting rider. Review the consolidated amendment against both sources. |
-| Horizon · Beyond the City | Inspect the original signed scope, substitute a restricted location image, then compare decisions across versions. |
+## Follow one campaign from brief to signed release
 
-The studio also accepts new campaigns, creative media, and private text or PDF agreements. Sign-off requires every declared asset permission to pass deterministic checks. AI findings remain advisory. The final manifest includes the exact version, scope, file references, reviewer identity, and source excerpts.
+The film follows Motion 2027 as a worked example. The original sign-off covered 30 days of organic marketing in India. A revised brief adds paid ads, France and Germany, and a 181-day run.
+
+| Collaborator | What they change | Why it matters |
+| --- | --- | --- |
+| Marketing lead | Updates the territories, intended use and dates | The revised version exposes three permissions that need review. |
+| Producer | Verifies the paid-music amendment and shares its clause | Teammates see the usage terms. The private settlement stays in the vault. |
+| Editor | Replaces the India-only courtyard photograph | The new version uses the replacement file and its declared permissions. |
+| Rights reviewer | Checks the 200-day talent extension and signs V5 | The export records the new decision. The signed India-only V1 remains available. |
+
+![Recorded scope edit and comparison between the signed first version and the revised campaign.](docs/media/scope-change.gif)
+
+The **Still** sample exercises contradictory photography evidence. **Horizon** exercises a location-image substitution. At [1:53 in the demo](https://youtu.be/DLaz_21l_jQ?t=113), a studio starts a new campaign and an invited editor contributes an asset from another browser.
+
+## How private and shared review work
+
+![The original agreement stays in the contributor's browser. A human chooses the disclosure, cloud Gemini compares shared evidence, and the rights reviewer signs the version.](docs/media/hybrid-review.png)
+
+| Stage | Input | Output |
+| --- | --- | --- |
+| Private extraction | A selected passage from a local text or selectable-text PDF agreement | Firebase AI Logic runs on-device. The contributor sees a candidate clause and editable terms. |
+| Human disclosure | The proposed fields and original wording | The contributor verifies a literal quotation, previews the exact disclosure and chooses whether to share it. |
+| Cloud reconciliation | Shared clauses, asset dependencies, release scope and checks | Gemini returns an advisory comparison. Contributors can inspect the input and the returned inference source. |
+
+A separate briefing can prefer the local model when processing already-shared scope and status. The private agreement has its own device-only route. [Architecture and privacy boundary](docs/ARCHITECTURE.md) · [Firebase runtime calls](src/ai.js)
+
+## How a version becomes ready for sign-off
+
+Clearframe evaluates each declared asset permission against the requested use, territories, channels, dates, duration caps and recorded obligations. Missing or conflicting evidence can block a release. Changed scope, creative files or reviewed terms require a new decision. Once all declared permissions pass, the rights reviewer can sign and export a JSON manifest with that version's scope, assets, reviewer and source excerpts. The team remains responsible for identifying the relevant dependencies. [Release evaluator](src/domain.js)
 
 ## Run locally
 
@@ -42,9 +65,7 @@ npm run dev -- --port 5173
 
 Open the URL printed by Vite. The development build supports manual review, real emulator collaboration, and local inference on a compatible device. Cloud Gemini requires a registered project and App Check. The hosted app provides both.
 
-For a code walkthrough, start with [rights and release checks](src/domain.js), [private source ingestion](src/vault.js), [Firebase AI Logic calls](src/ai.js), [campaign transactions](src/store.js), and [Firestore permissions](firestore.rules).
-
-## Test
+## Test and verify the implementation
 
 ~~~powershell
 npm test
@@ -53,7 +74,9 @@ npm run test:rules
 
 The rules command starts its own Firestore emulator. If the development emulators are already running, use `node --test tests/rules.test.mjs`. With Vite and both emulators running, use `npm run test:e2e`. To test a dedicated hosted studio, set `CLEARFRAME_URL` to its HTTPS origin before running Playwright. Every new browser context creates separate workspace data.
 
-## Deploy your own studio
+The release audit passed 12 domain tests, three Firestore Rules tests and 12 browser scenarios. Separate hosted runs exercised real device and cloud inference, a new team-owned campaign, and the signed manifest export. [Verification record and reproduction instructions](docs/VERIFICATION.md)
+
+## Deploy your own workspace
 
 1. Create a new Firebase project and register a Web app. Firebase Hosting supplies its Web configuration at runtime through its reserved initialization endpoint. Change the project alias in `.firebaserc`.
 2. Create a Firestore database. Run `firebase init ailogic --project YOUR_PROJECT` and select the registered Web app. Choose the Gemini Developer API. Register a reCAPTCHA Enterprise score key for your hosting domains in Firebase App Check.
@@ -63,7 +86,13 @@ The rules command starts its own Firestore emulator. If the development emulator
 
 For a separately managed Firebase browser key, place the public Web SDK configuration in the ignored file `.work/hosting-web-config.json` and set `VITE_FIREBASE_CONFIG_PATH=/runtime/firebase.json` before building. The build accepts only Web SDK fields. The hosted Clearframe deployment restricts its key to its two Firebase Hosting domains and the services used by the studio.
 
-## Source and assets
+## Browser requirements and known limitations
+
+Private AI extraction requires desktop Chrome with a supported local model. The first model download needs connectivity. When it is unavailable, a contributor can review an agreement manually. PDF import requires selectable text. Creative uploads are limited to 8 MiB per file. Clearing browser storage removes that browser’s private vault. See the measured extraction results for examples of fields a reviewer needed to correct. [Browser setup](docs/JUDGING.md) · [Measured model behavior](docs/VERIFICATION.md#extraction-quality)
+
+## Source map, assets and license
+
+For a code walkthrough, start with [rights and release checks](src/domain.js), [private source ingestion](src/vault.js), [Firebase AI Logic calls](src/ai.js), [campaign transactions](src/store.js), and [Firestore permissions](firestore.rules).
 
 The original campaign film, photographs, soundtrack, agreements and briefs are in [public/samples](public/samples). The photo contact sheet was generated for this project. The original synthesized score and campaign edit can be rebuilt with Python, Pillow and FFmpeg using `python scripts/render-campaign.py`. Run `node scripts/build-fixtures.mjs` to reproduce the fictional agreements and their source hashes.
 
