@@ -7,7 +7,8 @@ const database = () =>
       const documents = r.result.objectStoreNames.contains("documents")
         ? r.transaction.objectStore("documents")
         : r.result.createObjectStore("documents", { keyPath: "id" });
-      documents.createIndex("owner", "owner");
+      if (!documents.indexNames.contains("owner"))
+        documents.createIndex("owner", "owner");
     };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => fail(r.error);

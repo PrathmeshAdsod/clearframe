@@ -235,3 +235,20 @@ test("retired file identities cannot be reassigned to a later replacement", () =
     /already exists/,
   );
 });
+
+test("a wildcard grant cannot approve a campaign whose requested territory is unknown", () => {
+  const state = structuredClone(auren);
+  state.evidence = state.evidence.map((r) => ({
+    ...r,
+    terms: { ...r.terms, territories: ["*"] },
+  }));
+  assert.ok(ready(state));
+  const changed = command(
+    state,
+    "scope",
+    { ...state.scope, territories: ["Unknown"] },
+    "manager",
+  );
+  assert.equal(ready(changed), false);
+  assert.throws(() => command(changed, "release", {}, "reviewer"));
+});

@@ -22,10 +22,13 @@ The studio also accepts new campaigns, creative media, and private text or PDF a
 
 ## Run locally
 
-Use Node.js 24.12 or later, npm, a current desktop Chrome, Firebase CLI 15.19 or later, and a JDK compatible with the Firestore emulator. Development uses the actual Auth and Firestore emulators. AI Logic has no emulator.
+The commands below use PowerShell. Install Node.js 24.12 or later with npm, desktop Google Chrome, and Java 21 or later for the Firestore emulator. The local app uses Firebase Authentication and Firestore emulators. You can create accounts, collaborate, and review agreements manually without a cloud project.
 
 ~~~powershell
+git clone https://github.com/PrathmeshAdsod/clearframe.git
+cd clearframe
 npm ci --legacy-peer-deps
+npm install --global firebase-tools@15.19.0
 $env:VITE_EMULATORS = "1"
 firebase emulators:start --only "auth,firestore" --project demo-clearframe
 ~~~
@@ -38,6 +41,8 @@ npm run dev -- --port 5173
 ~~~
 
 Open the URL printed by Vite. The development build supports manual review, real emulator collaboration, and local inference on a compatible device. Cloud Gemini requires a registered project and App Check. The hosted app provides both.
+
+For a code walkthrough, start with [rights and release checks](src/domain.js), [private source ingestion](src/vault.js), [Firebase AI Logic calls](src/ai.js), [campaign transactions](src/store.js), and [Firestore permissions](firestore.rules).
 
 ## Test
 

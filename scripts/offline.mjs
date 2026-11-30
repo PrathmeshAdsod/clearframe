@@ -20,6 +20,8 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addA
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('clearframe-shell-')&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||e.request.headers.has('Range'))return;
  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match(u.pathname==='/device.html'?'/device.html':'/index.html')));return}
- if(urls.includes(u.pathname))e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request)));
+ // Precached files use the same path-only request that populated the static cache.
+ // Module requests may otherwise miss a Vary: Origin response while offline.
+ if(urls.includes(u.pathname))e.respondWith(caches.open(cache).then(c=>c.match(u.pathname)).then(hit=>hit||fetch(e.request)));
 });`,
 );

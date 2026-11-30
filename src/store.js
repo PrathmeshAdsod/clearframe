@@ -167,6 +167,18 @@ export const watchEvents = (s, c, fn, err) => {
     ),
     (snap) => {
       try {
+        // A partial offline cache must not present an older signed cut as current.
+        const lastSequence = snap.docs.at(-1)?.get("seq") ?? 0;
+        if (snap.size < c.seq || lastSequence !== snap.size) {
+          fn([]);
+          if (!navigator.onLine || !snap.metadata.fromCache)
+            err(
+              Error(
+                "The complete campaign history is unavailable. Reconnect to load this version.",
+              ),
+            );
+          return;
+        }
         if (states.length - start > snap.size) states = preloaded(c);
         // A committed server timestamp can replace a pending local event.
         const affected = snap.docChanges().filter((d) => d.type === "modified");

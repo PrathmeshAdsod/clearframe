@@ -93,23 +93,25 @@ const all = (allowed, wanted) =>
   allowed.includes("*") || wanted.every((x) => allowed.some((a) => same(x, a)));
 const overlaps = (allowed, wanted) =>
   allowed.includes("*") || wanted.some((x) => allowed.some((a) => same(x, a)));
+const dimensions = ["territories", "channels", "uses"];
+const containsUnknown = (scope) =>
+  dimensions.some((key) => scope[key].some((value) => same(value, "Unknown")));
 function compare(r, s) {
   const t = r.terms;
-  const dims = ["territories", "channels", "uses"];
   if (t.effect === "unclear")
     return ["missing", "Reviewer marked the grant ambiguous"];
-  if (dims.some((key) => t[key].some((value) => same(value, "Unknown"))))
+  if (containsUnknown(t))
     return ["missing", "A reviewed permission dimension is unknown"];
   if (t.effect === "exclude") {
     if (
-      dims.every((k) => overlaps(t[k], s[k])) &&
+      dimensions.every((k) => overlaps(t[k], s[k])) &&
       (!t.start || s.end >= t.start) &&
       (!t.end || s.start <= t.end)
     )
       return ["deny", "Explicit exclusion applies"];
     return ["neutral", "Exclusion outside this scope"];
   }
-  const issues = dims
+  const issues = dimensions
     .filter((k) => !all(t[k], s[k]))
     .map((k) => k + " outside grant");
   if (t.start && s.start < t.start) issues.push("starts before grant");
@@ -148,6 +150,7 @@ export function check(state) {
   if (original && !evaluated.has(original)) check(original);
   const previous = original && evaluated.get(original).dependencies;
   const dependencies = new Map();
+  const unresolvedScope = containsUnknown(state.scope);
   const rows = state.assets.flatMap((asset) =>
     asset.keys.map((key) => {
       const records = activeEvidence(state, key);
@@ -156,6 +159,7 @@ export function check(state) {
         ? [state.scope, state.attestations.filter((a) => a.asset === asset.id)]
         : null;
       const signature = JSON.stringify([
+        unresolvedScope,
         records.map((r) => dependency(r, state.scope)),
         obligationState,
       ]);
@@ -169,7 +173,8 @@ export function check(state) {
       let status = "satisfied";
       if (has("allow") && (has("deny") || has("limit"))) status = "conflict";
       else if (has("deny") || has("limit")) status = "restricted";
-      else if (has("missing") || !has("allow")) status = "missing";
+      else if (unresolvedScope || has("missing") || !has("allow"))
+        status = "missing";
       const obligations = records.filter(
         (r, i) => found[i][0] === "allow" && r.terms.obligation,
       );
@@ -189,6 +194,9 @@ export function check(state) {
         key,
         status,
         reasons: [
+          ...(unresolvedScope
+            ? ["Campaign distribution scope is unknown"]
+            : []),
           ...found.map(([, message]) => message),
           ...pending.map((r) => r.terms.obligation),
         ],
