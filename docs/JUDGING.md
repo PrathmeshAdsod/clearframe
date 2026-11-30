@@ -1,11 +1,11 @@
 # Judge walkthrough
 
-Open [Clearframe](https://clearframe-motion-2026.web.app) in desktop Chrome and choose **Open judge workspace**. The fictional reviewed baseline is prepopulated. Every later edit, role switch, disclosure, inference and approval uses the normal product path. Fresh browser profiles start independently.
+Open [Clearframe](https://clearframe-motion-2026.web.app) in desktop Chrome and choose **Open judge workspace**. Firebase signs in this browser automatically. You can begin immediately without an email, password or app installation. Each fresh browser profile gets an isolated studio. Use the same profile to return to your work. The landing page also lets you compare a fictional original brief and its proposed expansion before entering.
 
 ## Motion 2027
 
 1. In the original V1 of AUREN, open **Release center** and export the signed manifest. Download the client change request from Overview.
-2. As **Marketing lead**, open **Edit usage**. Keep Website and Social media. Enter `India, France, Germany` and `Organic marketing, Paid advertising`. Set January 1 to June 30, 2027. The engine identifies three affected permissions across the dependent files. Inspect one from the evidence register or release center.
+2. As **Marketing lead**, open **Edit usage**. Keep Website and Social media. Enter `India, France, Germany` and `Organic marketing, Paid advertising`. Set January 1 to June 30, 2027. **Scope changes** compares the signed V1 with V2. Open a permission row to inspect the source, or choose **Review evidence** for the list of outstanding permissions.
 3. Switch to **Producer**. In **Private vault**, open the fictional **Silt / paid media amendment**. Choose **Extract on device**. On a compatible Chrome profile, prepare the model first and let its initial download finish. Check the returned inference source. On a browser without the model, use manual review or deliberately choose the separately labelled fictional cloud sample. Cloud sample processing always reopens the bundled file by its ID.
 4. Read the original source. Verify the quote from section 2, grant, worldwide territories, all channels, organic and paid uses, and the 2027 validity interval. Use `*` for expressly unrestricted dimensions. Mark that the amendment supersedes the original soundtrack grant. Preview the exact disclosure. Inspect or reject it before sharing. The settlement amount and contact remain in the private source.
 5. In **Evidence → Inspect shared input**, inspect the packet, then choose **Reconcile in cloud**. Read the returned findings and source label. The open talent and location issues still require action. Open a permission to assign its resolution to a stakeholder.

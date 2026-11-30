@@ -16,6 +16,10 @@ The judge workspace includes a fashion campaign expanding from organic distribut
 
 [Hosted application](https://clearframe-motion-2026.web.app) · [Source](https://github.com/PrathmeshAdsod/clearframe) · [Judge instructions](JUDGING.md)
 
+## Judge access text for Devpost
+
+Open the hosted site in desktop Chrome and choose **Open judge workspace**. Your browser signs in automatically and receives its own studio. You can switch demo roles, invite a second browser, or create a campaign from scratch. Private AI extraction needs a supported Chrome profile and its on-device model. Manual review is available immediately. [Open Clearframe](https://clearframe-motion-2026.web.app) · [Step-by-step walkthrough](JUDGING.md)
+
 ## Built during the hackathon
 
 The team built the release studio, local agreement vault, Firebase inference routes, collaborative review, rights evaluator, versioned release manifests and test harnesses for this entry. The three fictional campaigns, agreements, generated campaign imagery, synthesized score and edited campaign film were created for Clearframe. The app uses open-source Firebase, React, Vite, PDF.js, Zod and Lucide libraries and bundled fonts. [Source and asset credits](../THIRD_PARTY.md)

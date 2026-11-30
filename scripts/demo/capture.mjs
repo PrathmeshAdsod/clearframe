@@ -245,7 +245,7 @@ try {
   await p.getByText("Inspect release manifest", { exact: true }).click();
   await p.getByLabel("Release manifest JSON").scrollIntoViewIfNeeded();
   await hold(1600);
-  await click("Version 5");
+  await click("Version history");
   await p.getByRole("button", { name: /Version 1 · Original brief/ }).click();
   await hold();
   await end();

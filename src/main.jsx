@@ -5,7 +5,7 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  Layers,
+  Scan,
   FileCheck2,
   Plus,
   Download,
@@ -18,18 +18,16 @@ import {
   Clock3,
   SlidersHorizontal,
 } from "lucide-react";
-import "@fontsource/dm-sans/400.css";
-import "@fontsource/dm-sans/500.css";
-import "@fontsource/dm-sans/600.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/geist/index.css";
+import { Landing } from "./Landing.jsx";
+import { CampaignOverview } from "./Overview.jsx";
 import "./style.css";
 import {
   ready,
   check,
   changes,
   roles,
-  daysBetween,
   manifest,
   activeEvidence,
 } from "./domain.js";
@@ -84,9 +82,9 @@ const message = (e) =>
     : e instanceof Error
       ? e.message
       : String(e);
-const Logo = () => (
+const Logo = ({ studio }) => (
   <span className="brand">
-    <img alt="" src="/mark.svg" />
+    {studio && <Scan size={25} strokeWidth={2.5} aria-hidden="true" />}
     Clearframe
   </span>
 );
@@ -218,34 +216,51 @@ function App() {
     T("Overview");
     M(null);
   };
-  const [meta, category, photo] = campaigns[selected?.template] || [
+  const [meta, , photo] = campaigns[selected?.template] || [
     "Studio",
     "Creative campaign",
     "end",
   ];
   const rows = state ? check(state) : [],
-    gaps = rows.filter((r) => r.status !== "satisfied"),
-    issues = [...new Set(gaps.map((x) => x.key))];
+    gaps = rows.filter((r) => r.status !== "satisfied");
   const available = state && ready(state),
     status = state?.release
       ? "Released"
       : available
         ? "Ready for review"
         : "In review";
-  const prev = states
-    .slice(0, ver === -1 ? states.length - 1 : ver)
-    .findLast((s) => s.version !== state?.version);
+  const earlier = states.slice(0, ver === -1 ? states.length - 1 : ver);
+  const prev = earlier.findLast((s) => s.version !== state?.version);
+  const baseline =
+    earlier.findLast((s) => s.release && s.version !== state?.version) || prev;
   const permissionRows = [...new Set(rows.map((r) => r.key))].map(
     (k) =>
       rows.find((r) => r.key === k && r.status !== "satisfied") ||
       rows.find((r) => r.key === k),
   );
   const brandbar = (
-    <header>
-      <Logo />
-      <span className="headrule" />
-      <span className="studio-name">Release studio</span>
+    <header className="topbar">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <Logo studio={studio} />
+      <span className="headrule" aria-hidden="true" />
+      {studio ? (
+        <button
+          className="textbtn campaign-switch"
+          onClick={() => M({ kind: "campaigns" })}
+        >
+          Campaigns <ChevronDown size={14} aria-hidden="true" />
+        </button>
+      ) : (
+        <span className="studio-name">Campaign release studio</span>
+      )}
       <div className="flex" />
+      {!studio && !link && (
+        <a className="guide-link" href="#judge-access">
+          Judge access
+        </a>
+      )}
       {studio && (
         <>
           <button className="textbtn" onClick={() => M({ kind: "team" })}>
@@ -291,65 +306,19 @@ function App() {
     return (
       <>
         {brandbar}
-        <main className="landing">
-          <section className="landingcopy">
-            <div className="eyebrow">
-              <span className="dash" />
-              Campaign release studio
-            </div>
-            <h1>
-              Can we release
-              <br />
-              <em>this cut?</em>
-            </h1>
-            <p>
-              Review the rights behind every asset. Keep agreements private,
-              resolve gaps together, and sign off on the exact campaign version.
-            </p>
-            <button
-              className="primary large"
-              disabled={busy}
-              onClick={() => enter()}
-            >
-              {busy
-                ? "Opening studio…"
-                : link
-                  ? "Join campaign team"
-                  : "Open judge workspace"}{" "}
-              <ArrowRight size={18} />
-            </button>
-            {error && (
-              <p role="alert" className="error">
-                {error}
-              </p>
-            )}
-            <span className="caption">
-              Isolated workspace · Three fictional campaigns
-            </span>
-          </section>
-          <figure className="cover">
-            <img
-              src="/samples/portrait.jpg"
-              alt="AUREN campaign still of a performer crossing a sandstone courtyard"
-            />
-            <figcaption>
-              <span>
-                AUREN <i>Motion 2027</i>
-              </span>
-              <small>Campaign still / 01</small>
-            </figcaption>
-          </figure>
-        </main>
-        <footer>
-          Clearframe <span>Creative rights & release intelligence</span>
-        </footer>
+        <Landing
+          invite={Boolean(link)}
+          busy={busy}
+          error={error}
+          enter={() => enter()}
+        />
       </>
     );
   if (!session || !selected || !state)
     return (
       <>
         {brandbar}
-        <main>
+        <main id="main-content" className="studio-loading">
           <h2>Opening your studio</h2>
           <p>{error || "Loading identity and campaign records…"}</p>
           {error && (
@@ -361,41 +330,50 @@ function App() {
   const canScope = latest && ["producer", "manager"].includes(role),
     canEdit = latest && role === "editor",
     canReview = latest && role === "reviewer";
+  const coverAsset =
+    selected.template === "blank" &&
+    state.assets.find((asset) => asset.kind === "image");
   function evidencePanel(r) {
     M({ kind: "evidence", key: r.key });
   }
   return (
     <>
       {brandbar}
-      <main>
-        <div className="context">
-          <button onClick={() => M({ kind: "campaigns" })}>
-            <Layers size={15} /> Campaigns <ChevronDown size={13} />
-          </button>
-          <span>/</span>
-          <span>{meta}</span>
-          <div className="flex" />
-          <span className="sync">
-            {online ? "Online" : "Offline · local access"}
-          </span>
-        </div>
+      <main id="main-content">
+        {!online && (
+          <div className="banner" role="status">
+            Offline · local access
+          </div>
+        )}
         <div className="campaignhead">
-          <div>
-            <div className="eyebrow">
-              {category} <span> / </span>{" "}
-              {selected.template === "blank"
-                ? "Custom campaign"
-                : "Fictional campaign"}
+          <div className="campaign-identity">
+            {selected.template !== "blank" ? (
+              <img
+                className="campaign-cover"
+                src={"/samples/" + photo + ".jpg"}
+                width="132"
+                height="100"
+                alt=""
+              />
+            ) : coverAsset ? (
+              <div className="campaign-cover">
+                <Media session={session} asset={coverAsset} />
+              </div>
+            ) : null}
+            <div>
+              <h1>{state.name}</h1>
+              <p>
+                {meta} <span aria-hidden="true">/</span> Version {state.version}
+              </p>
             </div>
-            <h1>{state.name}</h1>
           </div>
           <div className="actions">
             <button onClick={() => M({ kind: "history" })}>
-              <Clock3 size={15} /> Version {state.version}
+              <Clock3 size={16} /> Version history
               <ChevronDown size={13} />
             </button>
             {canScope && (
-              <button className="primary" onClick={() => M({ kind: "scope" })}>
+              <button onClick={() => M({ kind: "scope" })}>
                 <SlidersHorizontal size={15} /> Edit usage
               </button>
             )}
@@ -428,84 +406,20 @@ function App() {
         )}
         {tab === "Overview" && (
           <>
-            <div className="overview">
-              <div className="art">
-                {selected.template !== "blank" ? (
-                  <img
-                    src={"/samples/" + photo + ".jpg"}
-                    alt={meta + " campaign reference"}
-                  />
-                ) : state.assets.length ? (
-                  <Media session={session} asset={state.assets[0]} />
-                ) : (
-                  <div className="empty">
-                    The campaign’s first creative file will appear here.
-                  </div>
-                )}
-                <div className="artlabel">
-                  <small>{meta} / Campaign reference</small>
-                  <strong>{state.name}</strong>
-                </div>
-              </div>
-              <div className="readiness">
-                <div className="eyebrow">
-                  <span className="dash" /> Release decision
-                </div>
-                <Status status={available ? "satisfied" : "restricted"}>
-                  {status}
-                </Status>
-                <h2>
-                  {state.release
-                    ? "Approved for release."
-                    : available
-                      ? "Ready for sign-off."
-                      : issues.length === 1
-                        ? "One permission needs review."
-                        : issues.length
-                          ? issues.length + " permissions need review."
-                          : "Add creative assets."}
-                </h2>
-                <p>
-                  {state.release
-                    ? "The reviewed evidence covers the scope of this version."
-                    : available
-                      ? "A rights reviewer can now approve this campaign version."
-                      : "Inspect the evidence and resolve the open requirements before signing off."}
-                </p>
-                <button
-                  className="textbtn"
-                  onClick={() => selectTab("Release center")}
-                >
-                  Open release center <ArrowUpRight size={16} />
-                </button>
-              </div>
-            </div>
-            <div className="strip">
-              <div>
-                <small>Territories</small>
-                <b>{state.scope.territories.join(" · ")}</b>
-              </div>
-              <div>
-                <small>Usage</small>
-                <b>{state.scope.uses.join(" · ")}</b>
-              </div>
-              <div>
-                <small>Channels</small>
-                <b>{state.scope.channels.join(" · ")}</b>
-              </div>
-              <div>
-                <small>
-                  Window · {daysBetween(state.scope.start, state.scope.end)}{" "}
-                  days
-                </small>
-                <b>
-                  {fmt(state.scope.start)} – {fmt(state.scope.end)}
-                </b>
-              </div>
-            </div>
+            <CampaignOverview
+              state={state}
+              baseline={baseline}
+              available={available}
+              permissionRows={permissionRows}
+              inspect={evidencePanel}
+              navigate={selectTab}
+              reviewEvidence={() => {
+                selectTab("Evidence");
+                F("open");
+              }}
+            />
             <div className="sectionhead">
               <div>
-                <div className="eyebrow">Creative library</div>
                 <h2>
                   Campaign assets <sup>{state.assets.length}</sup>
                 </h2>

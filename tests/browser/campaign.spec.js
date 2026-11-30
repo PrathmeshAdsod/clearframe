@@ -67,6 +67,20 @@ test("AUREN expansion, confidential review, separate identities, replacement and
   await expect(
     page.getByRole("heading", { name: "3 permissions need review." }),
   ).toBeVisible();
+  const comparison = page.getByRole("table", { name: "Scope changes" });
+  await expect(
+    comparison.getByRole("columnheader", { name: "V1 · Signed" }),
+  ).toBeVisible();
+  await expect(
+    comparison.getByRole("cell", { name: "India, France, Germany" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /Talent likeness.*TALENT-01/i })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Performance & likeness release",
+  );
+  await page.getByRole("button", { name: "Close dialog" }).click();
   if (shot) await page.screenshot({ path: "docs/screenshots/expansion.png" });
   await role(page, "producer");
   await extractManual(page, "music-02");
@@ -102,7 +116,7 @@ test("AUREN expansion, confidential review, separate identities, replacement and
   expect(doc.version).toBe(5);
   expect(doc.checks.every((x) => x.status === "satisfied")).toBeTruthy();
   expect(JSON.stringify(doc)).not.toContain("48,750");
-  await page.getByRole("button", { name: "Version 5" }).click();
+  await page.getByRole("button", { name: "Version history" }).click();
   await page
     .getByRole("button", { name: /Version 1 · Original brief/ })
     .click();
@@ -111,7 +125,7 @@ test("AUREN expansion, confidential review, separate identities, replacement and
     page.getByRole("button", { name: "Export manifest" }),
   ).toBeVisible();
 });
-test("fresh studio, conflicting evidence, custom creation and new creative file", async ({
+test("fresh studio, conflicting evidence and a custom campaign from upload through signed export", async ({
   page,
 }) => {
   await open(page);
@@ -146,6 +160,49 @@ test("fresh studio, conflicting evidence, custom creation and new creative file"
   await expect(
     page.getByText("Missing evidence", { exact: true }),
   ).toBeVisible();
+  await role(page, "reviewer");
+  await page
+    .getByRole("button", { name: "Private vault", exact: true })
+    .click();
+  const clause =
+    "The location still can run in India on the website and social media for organic marketing throughout 2027.";
+  await page.getByLabel("Import private agreement").setInputFiles({
+    name: "photographer-consent.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "Section 1\n" + clause + "\nPrivate fee reference CF-082.",
+    ),
+  });
+  await page.getByRole("button", { name: "Review manually" }).click();
+  await page.getByLabel("Permission name").fill("Photography consent");
+  await page.getByLabel("Agreement title").fill("Location still licence");
+  await page.getByLabel("Section or page").fill("Section 1");
+  await page.getByLabel("Exact excerpt to share").fill(clause);
+  await page.getByLabel("Interpretation").selectOption("grant");
+  await page.getByLabel("Licensed territories").fill("India");
+  await page.getByLabel("Licensed channels").fill("Website, Social media");
+  await page.getByLabel("Licensed uses").fill("Organic marketing");
+  await page.getByLabel("Valid from").fill("2027-01-01");
+  await page.getByLabel("Valid until").fill("2027-12-31");
+  await page.getByRole("button", { name: "Preview exact disclosure" }).click();
+  await expect(page.getByRole("dialog")).toContainText(clause);
+  await page.getByRole("button", { name: "Verify and share" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Release center", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review and approve" }).click();
+  await page.getByRole("button", { name: "Sign version 3" }).click();
+  const exported = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export manifest" }).click();
+  const manifest = JSON.parse(
+    await readFile(await (await exported).path(), "utf8"),
+  );
+  expect(manifest.campaign).toBe("Field archive");
+  expect(manifest.assets).toHaveLength(1);
+  expect(manifest.assets[0].name).toBe("Location still");
+  expect(manifest.evidence[0].quote).toBe(clause);
+  expect(JSON.stringify(manifest)).not.toContain("CF-082");
 });
 
 test("Still resolves a contradictory rider and preserves the conflicting revision", async ({
@@ -164,7 +221,9 @@ test("Still resolves a contradictory rider and preserves the conflicting revisio
   await expect(
     page.getByRole("button", { name: "Export manifest" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Version 3", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Version history", exact: true })
+    .click();
   await page.getByRole("button", { name: /Version 2 · evidence/i }).click();
   await page.getByRole("button", { name: "Evidence", exact: true }).click();
   await expect(
@@ -198,7 +257,9 @@ test("Horizon replacement clears the Germany restriction and retains the origina
   await expect(
     page.getByRole("button", { name: "Export manifest" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Version 3", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Version history", exact: true })
+    .click();
   await page
     .getByRole("button", { name: /Version 1 · Original brief/ })
     .click();

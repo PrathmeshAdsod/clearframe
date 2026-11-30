@@ -8,7 +8,7 @@
 
 ## Try it
 
-Open the judge workspace in desktop Chrome. Each new browser gets an isolated studio with three fictional campaigns. The identity menu signs in separate Firebase users with different Firestore permissions.
+On the [landing page](https://clearframe-motion-2026.web.app), select **Open judge workspace**. Firebase signs you in automatically and opens an isolated studio in your browser with three fictional campaigns. You can also start a campaign from scratch. No account, password or app installation is required. Private AI extraction needs a supported desktop Chrome and a local model download. The identity menu switches between Firebase users with different Firestore permissions.
 
 | Campaign | Test |
 | --- | --- |
