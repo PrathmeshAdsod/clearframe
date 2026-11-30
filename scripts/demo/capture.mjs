@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { performance } from "node:perf_hooks";
-const out = ".work/demo",
+const out = process.env.CLEARFRAME_CAPTURE_DIR || ".work/demo",
   origin =
     process.env.CLEARFRAME_URL || "https://clearframe-motion-2026.web.app";
 const profile =
@@ -26,7 +26,7 @@ const child = spawn(
     "--enable-features=PromptAPIForGeminiNanoMultimodalInput",
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { stdio: "ignore", windowsHide: true },
 );
 let browser;
 for (let i = 0; i < 60 && !browser; i++) {
@@ -96,6 +96,11 @@ const click = async (name) => {
   await button(name).click();
   await hold(450);
 };
+async function still(name, element = p) {
+  const dir = join(out, "stills");
+  await mkdir(dir, { recursive: true });
+  await element.screenshot({ path: join(dir, name + ".png") });
+}
 async function actRole(role) {
   await p.getByLabel("Active identity").selectOption(role);
   await p.getByRole("navigation").waitFor();
@@ -118,6 +123,7 @@ async function deviceResult() {
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
   await hold(1500);
+  await still("device-" + scene);
 }
 async function confirmTerms(sid) {
   const original = await p.getByLabel("Source text").inputValue(),
@@ -136,11 +142,12 @@ async function confirmTerms(sid) {
   await p.getByLabel("Obligation or condition").fill("");
   await p.getByLabel("This amendment supersedes").check();
   await click("Preview exact disclosure");
+  await still("preview-" + scene, p.getByRole("dialog"));
   await hold(1300);
   await click("Verify and share");
   await p.getByRole("dialog").waitFor({ state: "hidden" });
 }
-try {
+async function recordCampaign() {
   await p.goto(origin + "/?capture=" + Date.now(), {
     waitUntil: "domcontentloaded",
     timeout: 90000,
@@ -156,8 +163,10 @@ try {
   await click("Campaigns");
   await click("Reset demo");
   await click("Start fresh workspace");
+  await p.getByRole("dialog").waitFor({ state: "hidden", timeout: 120000 });
   await p.getByRole("heading", { name: "Approved for release." }).waitFor();
   await start("original");
+  await still("original");
   await hold();
   await p
     .getByRole("button", { name: /Motion \/ hero film Index Post/ })
@@ -184,6 +193,9 @@ try {
   await p
     .getByRole("heading", { name: "3 permissions need review." })
     .waitFor();
+  await still("expanded");
+  await still("scope-table", p.getByRole("table", { name: "Scope changes" }));
+  await still("permissions", p.locator(".release-summary"));
   await click("Evidence");
   await click("Needs review");
   await hold(1300);
@@ -191,6 +203,7 @@ try {
   await actRole("producer");
   await start("private");
   await source("music-02");
+  await still("private-source");
   await p.getByLabel("Source text").evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
@@ -205,6 +218,7 @@ try {
   await click("Evidence");
   await click("Inspect shared input");
   await p.getByText("Inspect reconciliation payload").click();
+  await still("cloud-input", p.getByRole("dialog"));
   await hold(1100);
   await click("Reconcile in cloud");
   await p.getByRole("dialog").waitFor({ state: "hidden", timeout: 120000 });
@@ -212,6 +226,14 @@ try {
     .getByText(/IN_CLOUD · Advisory/)
     .first()
     .scrollIntoViewIfNeeded();
+  await still("cloud-answer");
+  await still(
+    "advisory",
+    p
+      .locator(".inset")
+      .filter({ hasText: /IN_CLOUD · Advisory/ })
+      .first(),
+  );
   await hold(1500);
   await end();
   await actRole("editor");
@@ -224,6 +246,7 @@ try {
   await hold();
   await click("Replace asset");
   await p.getByRole("dialog").waitFor({ state: "hidden" });
+  await still("asset-replaced");
   await end();
   await actRole("reviewer");
   await start("extend");
@@ -236,12 +259,18 @@ try {
   await click("Review and approve");
   await click("Sign version 5");
   await button("Export manifest").waitFor();
+  await p.evaluate(() => scrollTo(0, 0));
+  await still("signed");
   const dl = p.waitForEvent("download");
   await click("Export manifest");
   const file = await dl;
   const m = JSON.parse(await readFile(await file.path(), "utf8"));
   if (m.version !== 5 || m.checks.some((r) => r.status !== "satisfied"))
     throw Error("Manifest does not match the approved release");
+  await writeFile(
+    join(out, "signed-manifest.json"),
+    JSON.stringify(m, null, 2),
+  );
   await p.getByText("Inspect release manifest", { exact: true }).click();
   await p.getByLabel("Release manifest JSON").scrollIntoViewIfNeeded();
   await hold(1600);
@@ -254,8 +283,28 @@ try {
   await hold(1600);
   await p.goto(origin, { waitUntil: "domcontentloaded", timeout: 90000 });
   await button("Explore sample workspace").waitFor();
+  await still("entry");
   await hold(1400);
   await end();
+}
+try {
+  if (process.argv.includes("--advisory")) {
+    await p.goto(origin, { waitUntil: "domcontentloaded" });
+    await click("Explore sample workspace");
+    await click("Evidence");
+    const advisory = p
+      .locator(".inset")
+      .filter({ hasText: /IN_CLOUD · Advisory/ })
+      .first();
+    await advisory.waitFor();
+    await still("advisory", advisory);
+  } else {
+    await recordCampaign();
+  }
+} catch (error) {
+  await still("capture-interrupted").catch(() => {});
+  console.error((await p.getByRole("alert").allTextContents()).join(" "));
+  throw error;
 } finally {
   await p.close();
   await browser.close();

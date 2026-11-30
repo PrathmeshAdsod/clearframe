@@ -1,0 +1,87 @@
+[
+  {
+    "id": "brief",
+    "lines": [
+      "The film is approved. Then the client calls.",
+      "Can we run it as a paid ad in France?",
+      "Same cut. A different set of permissions."
+    ]
+  },
+  {
+    "id": "studio",
+    "lines": [
+      "At a creative agency, three people hold different pieces of the answer.",
+      "Marketing knows the rollout. The editor knows which shots made the cut.",
+      "The producer has the agreements, including fees the rest of the team should never see."
+    ]
+  },
+  {
+    "id": "scope",
+    "lines": [
+      "In Clearframe, the team starts with the version it actually signed.",
+      "This fictional fashion campaign was cleared for thirty days of organic marketing in India.",
+      "Marketing adds France and Germany, paid advertising, and a six-month run."
+    ]
+  },
+  {
+    "id": "gaps",
+    "lines": [
+      "Three permissions need review.",
+      "The performance is capped at ninety days. The soundtrack only covers organic marketing.",
+      "And the courtyard photograph is licensed for India."
+    ]
+  },
+  {
+    "id": "device",
+    "lines": [
+      "The producer opens the soundtrack amendment in a private browser vault.",
+      "Firebase AI Logic asks the model on this device to find the relevant clause.",
+      "The original agreement stays here. So do the fee and the settlement contact."
+    ]
+  },
+  {
+    "id": "review",
+    "lines": [
+      "The local model proposes an interpretation. The producer checks it against the exact words.",
+      "This amendment allows paid advertising worldwide.",
+      "The producer previews the quote and terms, then chooses what to share."
+    ]
+  },
+  {
+    "id": "cloud",
+    "lines": [
+      "Now there's a reason to use cloud AI.",
+      "Gemini can compare the team's reviewed evidence across contributors.",
+      "The producer can inspect its input. The result is an advisory finding."
+    ]
+  },
+  {
+    "id": "replace",
+    "lines": [
+      "Two issues remain. The editor swaps the courtyard for a dune photograph with suitable rights.",
+      "The rights reviewer checks a separate talent amendment. It extends the performance term to two hundred days."
+    ]
+  },
+  {
+    "id": "sign",
+    "lines": [
+      "Clearframe checks the declared asset permissions against the revised scope.",
+      "When every check passes, the reviewer signs version five and exports its manifest.",
+      "The original India release still has its own signature."
+    ]
+  },
+  {
+    "id": "team",
+    "lines": [
+      "You can also start with a blank workspace. Here, a studio owner creates a new campaign.",
+      "An editor accepts an invitation in another browser and adds a photograph. The owner sees it in the shared library."
+    ]
+  },
+  {
+    "id": "access",
+    "lines": [
+      "Explore the sample campaign, or bring your own brief.",
+      "Clearframe gives the next person who asks, 'Can we release this cut?' a version, a decision, and the evidence behind it."
+    ]
+  }
+]

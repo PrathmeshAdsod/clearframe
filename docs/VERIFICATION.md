@@ -2,7 +2,7 @@
 
 Tested on Windows with Chrome 158 on November 29 and 30, 2026. Automated browser runs exercise the normal user interface. Preloaded rights and signatures are labelled fictional historical records.
 
-The November 30 release audit passed twelve domain tests and three Firestore Rules tests. A fresh public clone installed its locked dependencies and built without private configuration. After applying the release fixes, all twelve browser tests passed against its production build with the local emulators. The suite includes a complete account-based campaign, offline reload and recovery from a dropped initial sample sign-in request. Separate hosted runs used the actual local model and the deployed Firebase project.
+The November 30 release audit passed twelve domain tests and three Firestore Rules tests. A fresh public clone installed its locked dependencies and built without private configuration. After applying the release fixes, all twelve browser tests passed against its production build with the local emulators. All twelve scenarios also passed on Firebase Hosting. One hosted PDF test retried after Chrome reported a connection reset during navigation. It then passed both the retry and a separate run. The suite includes a complete account-based campaign, offline reload and recovery from a dropped initial sample sign-in request. A separate recording used the actual local model and the deployed Firebase project.
 
 | Evidence | Observed result |
 | --- | --- |
