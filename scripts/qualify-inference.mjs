@@ -68,7 +68,7 @@ try {
     waitUntil: "domcontentloaded",
     timeout: 90000,
   });
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await page
     .getByRole("button", { name: "Private vault", exact: true })
     .click();

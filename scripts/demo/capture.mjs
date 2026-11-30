@@ -146,12 +146,12 @@ try {
     timeout: 90000,
   });
   try {
-    await button("Open judge workspace").waitFor({ timeout: 30000 });
+    await button("Explore sample workspace").waitFor({ timeout: 30000 });
   } catch (error) {
     if (error.name !== "TimeoutError") throw error;
     await p.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   }
-  await click("Open judge workspace");
+  await click("Explore sample workspace");
   await p.getByRole("heading", { name: "Motion 2027" }).waitFor();
   await click("Campaigns");
   await click("Reset demo");
@@ -253,7 +253,7 @@ try {
   await click("Campaigns");
   await hold(1600);
   await p.goto(origin, { waitUntil: "domcontentloaded", timeout: 90000 });
-  await button("Open judge workspace").waitFor();
+  await button("Explore sample workspace").waitFor();
   await hold(1400);
   await end();
 } finally {

@@ -8,7 +8,9 @@
 
 ## Try it
 
-On the [landing page](https://clearframe-motion-2026.web.app), select **Open judge workspace**. Firebase signs you in automatically and opens an isolated studio in your browser with three fictional campaigns. You can also start a campaign from scratch. No account, password or app installation is required. Private AI extraction needs a supported desktop Chrome and a local model download. The identity menu switches between Firebase users with different Firestore permissions.
+Select **Create workspace** to register with email and password, name your workspace and create your first campaign. Use **Sign in** to return from another browser. Under **Team**, the owner can create a single-use invitation with a role for a colleague. Shared campaigns, assets and verified disclosures follow the account. The original agreement stays in the private vault of the browser where it was imported. [Open Clearframe](https://clearframe-motion-2026.web.app)
+
+For a hands-on evaluation, select **Explore sample workspace**. Each browser gets an isolated studio with three fictional campaigns and four separately authenticated sample roles. This path needs no registration. Both paths use the same release workflow. Private AI extraction needs a supported desktop Chrome and a local model download.
 
 | Campaign | Test |
 | --- | --- |

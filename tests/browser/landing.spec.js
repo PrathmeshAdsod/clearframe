@@ -9,7 +9,7 @@ test("an unsigned visitor can compare the fictional briefs and read the access i
   ).toBeVisible();
   await expect(page.locator("main img, main video, main svg")).toHaveCount(0);
   await expect(
-    page.getByText(/Your browser signs in automatically/),
+    page.getByRole("button", { name: "Create workspace", exact: true }),
   ).toBeVisible();
   const preview = page.getByRole("region", {
     name: "Interactive fictional campaign preview",
@@ -19,9 +19,10 @@ test("an unsigned visitor can compare the fictional briefs and read the access i
   await expect(preview).toContainText("Approved for release");
   await preview.getByRole("button", { name: "Paid expansion" }).click();
   await expect(preview).toContainText("181 days");
-  await page.getByRole("link", { name: "Judge access" }).click();
-  await expect(page).toHaveURL(/#judge-access$/);
   await expect(
-    page.getByRole("button", { name: "Open judge workspace" }),
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Explore sample workspace" }),
   ).toBeEnabled();
 });

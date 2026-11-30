@@ -71,7 +71,15 @@ function CampaignPreview() {
   );
 }
 
-export function Landing({ invite, busy, error, enter }) {
+export function Landing({
+  invite,
+  accountInvite,
+  busy,
+  error,
+  enter,
+  create,
+  signIn,
+}) {
   return (
     <main className="landing" id="main-content">
       <div className={invite ? "welcome invitation" : "welcome"}>
@@ -89,17 +97,37 @@ export function Landing({ invite, busy, error, enter }) {
           </h1>
           <p>
             {invite
-              ? "Open the invitation in the browser you’ll use to collaborate. Your workspace lead assigns the role for this browser."
+              ? accountInvite
+                ? "Sign in to see the workspace and role your teammate invited you to."
+                : "Open this sample invitation in the browser you’ll use to collaborate."
               : "Clear the rights behind every photo, film and soundtrack. Keep agreements private and sign off on the exact cut your team plans to release."}
           </p>
-          <button className="primary large" disabled={busy} onClick={enter}>
-            {busy
-              ? "Opening studio…"
-              : invite
-                ? "Join campaign team"
-                : "Open judge workspace"}{" "}
-            <span aria-hidden="true">→</span>
-          </button>
+          <div className="actions landing-actions">
+            <button
+              className="primary large"
+              disabled={busy}
+              onClick={invite ? (accountInvite ? signIn : enter) : create}
+            >
+              {invite
+                ? accountInvite
+                  ? "Sign in to join"
+                  : busy
+                    ? "Joining…"
+                    : "Join campaign team"
+                : "Create workspace"}{" "}
+              <span aria-hidden="true">→</span>
+            </button>
+            {!invite && (
+              <button className="textbtn" disabled={busy} onClick={enter}>
+                {busy ? "Opening sample…" : "Explore sample workspace"}
+              </button>
+            )}
+            {accountInvite && (
+              <button className="textbtn" disabled={busy} onClick={create}>
+                Create an account
+              </button>
+            )}
+          </div>
           {error && (
             <p role="alert" className="error">
               {error}
@@ -107,26 +135,27 @@ export function Landing({ invite, busy, error, enter }) {
           )}
           <p className="access-note">
             {invite
-              ? "Your browser signs in automatically. On your first visit, share the displayed identity with your workspace lead."
-              : "Your browser signs in automatically. No password or app installation required."}
+              ? accountInvite
+                ? "This invitation grants one account access to the team."
+                : "Your browser signs in automatically. On your first visit, share the displayed identity with the workspace lead."
+              : "Sign in with email to return to your team’s work from any browser. The sample opens without an account."}
           </p>
         </section>
         {!invite && <CampaignPreview />}
       </div>
       {!invite && (
         <section
-          id="judge-access"
+          id="workflow"
           className="access-guide"
           aria-labelledby="access-title"
         >
-          <h2 id="access-title">Inside the judge workspace</h2>
+          <h2 id="access-title">From campaign brief to sign-off</h2>
           <div className="guide-grid">
             <div>
-              <h3>Your own studio</h3>
+              <h3>Set the scope</h3>
               <p>
-                Explore three fictional campaigns or start yours under{" "}
-                <b>Campaigns → New campaign</b>. Return in the same browser to
-                see your work.
+                Add the cut your team plans to release. Specify where it will
+                run, on which channels, and for how long.
               </p>
             </div>
             <div>
@@ -139,8 +168,8 @@ export function Landing({ invite, busy, error, enter }) {
             <div>
               <h3>Team sign-off</h3>
               <p>
-                Switch between the four demo roles or invite a teammate. Review
-                the exact excerpt you share, then sign and export the cleared
+                Invite the people who own the assets and agreements. Share
+                reviewed excerpts, resolve restrictions, and export the signed
                 version.
               </p>
             </div>

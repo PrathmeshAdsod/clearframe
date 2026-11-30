@@ -18,7 +18,7 @@ The judge workspace includes a fashion campaign expanding from organic distribut
 
 ## Judge access text for Devpost
 
-Open the hosted site in desktop Chrome and choose **Open judge workspace**. Your browser signs in automatically and receives its own studio. You can switch demo roles, invite a second browser, or create a campaign from scratch. Private AI extraction needs a supported Chrome profile and its on-device model. Manual review is available immediately. [Open Clearframe](https://clearframe-motion-2026.web.app) · [Step-by-step walkthrough](JUDGING.md)
+Open the hosted site in desktop Chrome. **Explore sample workspace** opens an isolated, populated studio immediately, with no credentials to distribute. To test a team account, choose **Create workspace**. Register with email and password, create a campaign, invite a colleague, and sign back in from another browser. Private AI extraction needs a supported Chrome profile and its on-device model. Manual review is available immediately. [Open Clearframe](https://clearframe-motion-2026.web.app) · [Step-by-step walkthrough](JUDGING.md)
 
 ## Built during the hackathon
 

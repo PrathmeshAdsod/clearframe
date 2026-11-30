@@ -225,7 +225,7 @@ export function CampaignOverview({
               ? "The signed manifest links this cut to its approved scope and reviewed evidence."
               : available
                 ? "All required permissions are satisfied. A rights reviewer can sign this version."
-                : "Use the editor identity to add your first file and name the permissions it needs."}
+                : "An editor can add the first file and name the permissions it needs."}
           </p>
         )}
       </section>

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 const shot = process.env.CLEARFRAME_SCREENSHOTS;
 async function open(page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await expect(
     page.getByRole("heading", { name: "Approved for release." }),
   ).toBeVisible();

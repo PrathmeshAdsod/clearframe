@@ -11,7 +11,7 @@ test("built studio reopens its cached private source offline and reconnects to s
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await page
     .getByRole("button", { name: "Private vault", exact: true })
     .click();
@@ -27,7 +27,7 @@ test("built studio reopens its cached private source offline and reconnects to s
   );
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await page
     .getByRole("button", { name: "Private vault", exact: true })
     .click();

@@ -116,6 +116,8 @@ export async function joinStudio(w) {
   return { w, owner, external: true, role: entry.data().role };
 }
 export async function asRole(studio, role) {
+  if (studio.account)
+    return { ...studio.owner, account: true, role, w: studio.w };
   if (studio.external)
     return { ...studio.owner, role: studio.role, w: studio.w };
   const s = await identity(role);

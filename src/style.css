@@ -368,6 +368,57 @@ main {
   margin: 0;
   max-width: 42ch;
 }
+.brand-home {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: white;
+}
+.brand-home:hover {
+  background: transparent;
+}
+.brand-home ~ .textbtn:last-child {
+  margin-left: auto;
+}
+.landing-actions {
+  gap: 16px 26px;
+}
+.landing-actions .textbtn,
+.account-links .textbtn,
+button.account-links {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.account-page,
+.directory {
+  padding-block: clamp(44px, 7vw, 100px);
+}
+.account-page {
+  max-width: 540px;
+}
+.directory {
+  max-width: 900px;
+}
+.directory > h2,
+.directory > form {
+  margin-top: 36px;
+}
+.account-form {
+  margin: 25px 0;
+  max-width: 460px;
+}
+.account-form > h2 {
+  margin-bottom: 20px;
+}
+.account-links {
+  margin-block: 20px;
+  gap: 22px;
+}
+.teamrow > b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
 .sectionhead,
 .downloads,
 .teamrow,
@@ -402,6 +453,7 @@ main {
   object-fit: cover;
 }
 .campaign-identity p {
+  overflow-wrap: anywhere;
   margin: 5px 0 0;
   font-size: 16px;
   color: var(--muted);
@@ -877,6 +929,9 @@ pre {
   z-index: 5;
 }
 @media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
   main {
     width: 90%;
   }

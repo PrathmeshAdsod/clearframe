@@ -2,7 +2,8 @@
   "remoteconfig": { "template": "remoteconfig.template.json" },
   "auth": {
     "providers": {
-      "anonymous": true
+      "anonymous": true,
+      "emailPassword": true
     }
   },
   "firestore": {

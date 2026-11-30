@@ -2,18 +2,55 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function signed() { return request.auth != null; }
+  function account() { return signed() && request.auth.token.firebase.sign_in_provider == 'password'; }
+  function validRole(r) { return r in ['producer','manager','reviewer','editor']; }
+  match /accounts/{uid}/workspaces/{w} {
+   allow read: if account() && request.auth.uid == uid;
+   allow create: if account() && request.auth.uid == uid && w.matches('team-.*')
+     && request.resource.data.keys().hasOnly(['name'])
+     && getAfter(/databases/$(database)/documents/studios/$(w)).data.name == request.resource.data.name
+     && validRole(getAfter(/databases/$(database)/documents/studios/$(w)/members/$(uid)).data.role);
+  }
   match /studios/{w} {
    function root() { return /databases/$(database)/documents/studios/$(w); }
    function member(uid) { return /databases/$(database)/documents/studios/$(w)/members/$(uid); }
    function belongs() { return signed() && exists(member(request.auth.uid)); }
    function role() { return get(member(request.auth.uid)).data.role; }
    function lead() { return signed() && getAfter(root()).data.owner == request.auth.uid; }
-   allow create: if signed() && request.resource.data.keys().hasOnly(['owner']) && request.resource.data.owner == request.auth.uid;
+   function team() { return w.matches('team-.*'); }
+   function invitation(token) { return /databases/$(database)/documents/studios/$(w)/invites/$(token); }
+   allow create: if signed() && request.resource.data.owner == request.auth.uid
+     && ((!team() && request.resource.data.keys().hasOnly(['owner']))
+       || (team() && account() && request.resource.data.keys().hasOnly(['owner','name'])
+         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100));
    allow get: if belongs() || (signed() && resource.data.owner == request.auth.uid);
    match /members/{uid} {
     allow get: if signed() && (uid == request.auth.uid || belongs());
     allow list: if belongs();
-    allow create: if lead() && request.resource.data.keys().hasOnly(['role']) && request.resource.data.role in ['producer','manager','reviewer','editor'];
+    function fromInvite(token) {
+     let before = get(invitation(token)).data;
+     return before.usedBy == '' && request.time < before.createdAt + duration.value(7,'d')
+       && before.role == request.resource.data.role && getAfter(invitation(token)).data.usedBy == uid;
+    }
+    allow create: if validRole(request.resource.data.role) && (
+      (!team() && lead() && request.resource.data.keys().hasOnly(['role'])) ||
+      (team() && account() && request.auth.uid == uid && request.resource.data.email == request.auth.token.email && (
+        (lead() && request.resource.data.keys().hasOnly(['role','email'])) ||
+        (request.resource.data.keys().hasOnly(['role','email','invitation']) && fromInvite(request.resource.data.invitation)))));
+    allow update: if team() && account() && uid == request.auth.uid && lead()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) && validRole(request.resource.data.role);
+   }
+   match /invites/{token} {
+    allow create: if team() && account() && lead()
+      && request.resource.data.keys().hasOnly(['role','name','createdAt','usedBy'])
+      && validRole(request.resource.data.role) && request.resource.data.usedBy == ''
+      && request.resource.data.name == get(root()).data.name && request.resource.data.createdAt == request.time;
+    allow get: if team() && account();
+    allow update: if team() && account() && resource.data.usedBy == ''
+      && request.time < resource.data.createdAt + duration.value(7,'d')
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy'])
+      && request.resource.data.usedBy == request.auth.uid
+      && getAfter(member(request.auth.uid)).data.invitation == token;
    }
    match /campaigns/{c} {
     function head() { return /databases/$(database)/documents/studios/$(w)/campaigns/$(c); }

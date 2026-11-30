@@ -440,28 +440,32 @@ export function Vault({
               }}
             />
           </label>
-          <label>
-            Fictional agreement
-            <select
-              aria-label="Fictional agreement"
-              value={sample}
-              onChange={(e) => K(e.target.value)}
-            >
-              {Object.entries(samples.files).map(([key, f]) => (
-                <option value={key} key={key}>
-                  {f.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(async () => add(await sampleFile(sample), sample))
-            }
-          >
-            Open fictional sample
-          </button>
+          {!session.account && (
+            <>
+              <label>
+                Fictional agreement
+                <select
+                  aria-label="Fictional agreement"
+                  value={sample}
+                  onChange={(e) => K(e.target.value)}
+                >
+                  {Object.entries(samples.files).map(([key, f]) => (
+                    <option value={key} key={key}>
+                      {f.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => add(await sampleFile(sample), sample))
+                }
+              >
+                Open fictional sample
+              </button>
+            </>
+          )}
           <h3>My documents</h3>
           {docs.map((d) => (
             <button className="doclink" key={d.id} onClick={() => select(d)}>

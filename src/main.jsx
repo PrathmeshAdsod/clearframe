@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "@fontsource-variable/geist/index.css";
-import { Landing } from "./Landing.jsx";
+import { WorkspaceAccess, AccountTeam } from "./WorkspaceAccess.jsx";
+import { changeWorkingRole, watchWorkingRole } from "./accounts.js";
 import { CampaignOverview } from "./Overview.jsx";
 import "./style.css";
 import {
@@ -33,7 +34,6 @@ import {
 } from "./domain.js";
 import {
   openStudio,
-  joinStudio,
   asRole,
   createCampaign,
   commit,
@@ -110,13 +110,13 @@ function download(state) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 500);
 }
-function App() {
-  const [studio, U] = useState(null),
+function Studio({ initialStudio, leave }) {
+  const [studio, U] = useState(initialStudio),
     [session, S] = useState(null),
-    [role, R] = useState("manager"),
-    [list, L] = useState([]),
-    [cid, C] = useState("auren"),
-    [states, H] = useState([]),
+    [role, R] = useState(initialStudio.role || "manager"),
+    [list, L] = useState(null),
+    [cid, C] = useState(initialStudio.account ? null : "auren"),
+    [timeline, setTimeline] = useState(null),
     [ver, V] = useState(-1),
     [tab, T] = useState("Overview"),
     [modal, M] = useState(null),
@@ -127,10 +127,14 @@ function App() {
     [online, O] = useState(navigator.onLine),
     [attempt, Y] = useState(0);
   const [requestedHash, requestSource] = useState(null);
-  const selected = list.find((x) => x.id === cid);
+  const [changingRole, setChangingRole] = useState(false);
+  const selected = list?.find((x) => x.id === cid);
+  const states =
+    timeline && timeline.campaign === cid && timeline.session === session
+      ? timeline.states
+      : [];
   const state = states.at(ver),
     latest = ver === -1 || ver === states.length - 1;
-  const link = new URLSearchParams(location.search).get("join");
   const seq =
     states.length -
     1 -
@@ -152,6 +156,10 @@ function App() {
     return () => clearTimeout(timer);
   }, [toast]);
   useEffect(() => {
+    if (studio.account)
+      return watchWorkingRole(studio, R, (e) => E(message(e)));
+  }, [studio]);
+  useEffect(() => {
     let ok = true;
     if (!studio) return;
     S(null);
@@ -170,14 +178,25 @@ function App() {
   }, [studio, role, attempt]);
   useEffect(() => {
     if (!session) return;
-    return watchCampaigns(session, L, (e) => E(message(e)));
+    return watchCampaigns(
+      session,
+      (campaigns) => {
+        L(campaigns);
+        C((current) => current ?? campaigns[0]?.id ?? null);
+      },
+      (e) => E(message(e)),
+    );
   }, [session]);
   useEffect(() => {
-    H([]);
     V(-1);
     F("all");
     if (!session || !selected) return;
-    return watchEvents(session, selected, H, (e) => E(message(e)));
+    return watchEvents(
+      session,
+      selected,
+      (states) => setTimeline({ session, campaign: selected.id, states }),
+      (e) => E(message(e)),
+    );
   }, [session, selected?.id]);
   async function run(fn) {
     E("");
@@ -190,9 +209,10 @@ function App() {
       B(false);
     }
   }
-  async function enter(fresh = false) {
+  async function resetSample() {
     await run(async () => {
-      const u = link ? await joinStudio(link) : await openStudio(fresh);
+      const u = await openStudio(true);
+      L(null);
       U(u);
       R(u.role || "manager");
       M(null);
@@ -217,7 +237,7 @@ function App() {
     M(null);
   };
   const [meta, , photo] = campaigns[selected?.template] || [
-    "Studio",
+    studio.name || "Studio",
     "Creative campaign",
     "end",
   ];
@@ -245,54 +265,58 @@ function App() {
       </a>
       <Logo studio={studio} />
       <span className="headrule" aria-hidden="true" />
-      {studio ? (
-        <button
-          className="textbtn campaign-switch"
-          onClick={() => M({ kind: "campaigns" })}
-        >
-          Campaigns <ChevronDown size={14} aria-hidden="true" />
+      {studio.account && (
+        <button className="textbtn" onClick={leave}>
+          Workspaces
         </button>
-      ) : (
-        <span className="studio-name">Campaign release studio</span>
       )}
+      <button
+        className="textbtn campaign-switch"
+        onClick={() => M({ kind: "campaigns" })}
+      >
+        Campaigns <ChevronDown size={14} aria-hidden="true" />
+      </button>
       <div className="flex" />
-      {!studio && !link && (
-        <a className="guide-link" href="#judge-access">
-          Judge access
-        </a>
-      )}
-      {studio && (
-        <>
-          <button className="textbtn" onClick={() => M({ kind: "team" })}>
-            <Users size={16} /> Team
-          </button>
-          {studio.external ? (
-            <span>{roles[role]}</span>
-          ) : (
-            <label className="role">
-              <span className="avatar">
-                {names[role]
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
-              </span>
-              <select
-                aria-label="Active identity"
-                value={role}
-                onChange={(e) => {
-                  R(e.target.value);
+      <button className="textbtn" onClick={() => M({ kind: "team" })}>
+        <Users size={16} /> Team
+      </button>
+      {studio.external ? (
+        <span>{roles[role]}</span>
+      ) : (
+        <label className="role">
+          <span className="avatar">
+            {(studio.account ? studio.owner.email.split("@")[0] : names[role])
+              .split(" ")
+              .map((w) => w[0])
+              .join("")}
+          </span>
+          <select
+            aria-label={
+              studio.account ? "Your working role" : "Active identity"
+            }
+            disabled={busy}
+            value={role}
+            onChange={(e) => {
+              const nextRole = e.target.value;
+              setChangingRole(true);
+              run(async () => {
+                try {
+                  if (studio.account) await changeWorkingRole(studio, nextRole);
+                  R(nextRole);
                   M(null);
-                }}
-              >
-                {Object.entries(roles).map(([r, l]) => (
-                  <option key={r} value={r}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-        </>
+                } finally {
+                  setChangingRole(false);
+                }
+              });
+            }}
+          >
+            {Object.entries(roles).map(([r, l]) => (
+              <option key={r} value={r}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
     </header>
   );
@@ -302,19 +326,13 @@ function App() {
     F("all");
     window.scrollTo({ top: 0 });
   }
-  if (!studio)
-    return (
-      <>
-        {brandbar}
-        <Landing
-          invite={Boolean(link)}
-          busy={busy}
-          error={error}
-          enter={() => enter()}
-        />
-      </>
-    );
-  if (!session || !selected || !state)
+  const isEmpty = studio.account && list?.length === 0;
+  if (
+    changingRole ||
+    !session ||
+    session.role !== role ||
+    (!isEmpty && (!selected || !state))
+  )
     return (
       <>
         {brandbar}
@@ -331,324 +349,357 @@ function App() {
     canEdit = latest && role === "editor",
     canReview = latest && role === "reviewer";
   const coverAsset =
-    selected.template === "blank" &&
-    state.assets.find((asset) => asset.kind === "image");
+    selected?.template === "blank" &&
+    state?.assets.find((asset) => asset.kind === "image");
   function evidencePanel(r) {
     M({ kind: "evidence", key: r.key });
   }
   return (
     <>
       {brandbar}
-      <main id="main-content">
-        {!online && (
-          <div className="banner" role="status">
-            Offline · local access
-          </div>
-        )}
-        <div className="campaignhead">
-          <div className="campaign-identity">
-            {selected.template !== "blank" ? (
-              <img
-                className="campaign-cover"
-                src={"/samples/" + photo + ".jpg"}
-                width="132"
-                height="100"
-                alt=""
-              />
-            ) : coverAsset ? (
-              <div className="campaign-cover">
-                <Media session={session} asset={coverAsset} />
-              </div>
-            ) : null}
-            <div>
-              <h1>{state.name}</h1>
-              <p>
-                {meta} <span aria-hidden="true">/</span> Version {state.version}
-              </p>
-            </div>
-          </div>
+      {isEmpty ? (
+        <main id="main-content" className="directory">
+          <h1>{studio.name}</h1>
+          <h2>Your first campaign</h2>
+          <p>
+            {["manager", "producer"].includes(role)
+              ? "Set the intended use, territories and dates for the cut your team is preparing."
+              : "Your team’s campaigns will appear here when a producer or marketing lead creates one."}
+          </p>
           <div className="actions">
-            <button onClick={() => M({ kind: "history" })}>
-              <Clock3 size={16} /> Version history
-              <ChevronDown size={13} />
-            </button>
-            {canScope && (
-              <button onClick={() => M({ kind: "scope" })}>
-                <SlidersHorizontal size={15} /> Edit usage
+            {["manager", "producer"].includes(role) && (
+              <button className="primary" onClick={() => M({ kind: "create" })}>
+                New campaign
               </button>
             )}
-          </div>
-        </div>
-        <nav aria-label="Campaign sections">
-          {navigation.map((t) => (
-            <button
-              key={t}
-              onClick={() => selectTab(t)}
-              aria-current={t === tab ? "page" : undefined}
-            >
-              {t}
-            </button>
-          ))}
-        </nav>
-        {error && (
-          <div className="error" role="alert">
-            {error}
-            <button className="textbtn" onClick={() => E("")}>
-              Dismiss
+            <button onClick={() => M({ kind: "team" })}>
+              {studio.external ? "View team" : "Invite a teammate"}
             </button>
           </div>
-        )}
-        {!latest && (
-          <div className="banner">
-            Viewing historical version {state.version}.{" "}
-            <button onClick={() => V(-1)}>Return to latest</button>
-          </div>
-        )}
-        {tab === "Overview" && (
-          <>
-            <CampaignOverview
-              state={state}
-              baseline={baseline}
-              available={available}
-              permissionRows={permissionRows}
-              inspect={evidencePanel}
-              navigate={selectTab}
-              reviewEvidence={() => {
-                selectTab("Evidence");
-                F("open");
-              }}
-            />
-            <div className="sectionhead">
-              <div>
-                <h2>
-                  Campaign assets <sup>{state.assets.length}</sup>
-                </h2>
-              </div>
-              <button className="textbtn" onClick={() => selectTab("Assets")}>
-                View library <ArrowRight size={16} />
-              </button>
+          {error && !modal && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+        </main>
+      ) : (
+        <main id="main-content">
+          {!online && (
+            <div className="banner" role="status">
+              Offline · local access
             </div>
-            <div className="assetgrid">
-              {state.assets.slice(0, 4).map((a) => (
-                <AssetTile
-                  key={a.id}
-                  session={session}
-                  a={a}
-                  open={() => M({ kind: "asset", a })}
+          )}
+          <div className="campaignhead">
+            <div className="campaign-identity">
+              {selected.template !== "blank" ? (
+                <img
+                  className="campaign-cover"
+                  src={"/samples/" + photo + ".jpg"}
+                  width="132"
+                  height="100"
+                  alt=""
                 />
-              ))}
-            </div>
-            {selected.template !== "blank" && (
-              <div className="downloads">
-                <a
-                  href={"/samples/" + selected.template + "-brief.txt"}
-                  download
-                >
-                  Campaign brief <Download size={15} />
-                </a>
-                {selected.template === "auren" && (
-                  <a href="/samples/auren-change.txt" download>
-                    Client change request <Download size={15} />
-                  </a>
-                )}
-              </div>
-            )}
-          </>
-        )}
-        {tab === "Assets" && (
-          <>
-            <div className="sectionhead">
+              ) : coverAsset ? (
+                <div className="campaign-cover">
+                  <Media session={session} asset={coverAsset} />
+                </div>
+              ) : null}
               <div>
-                <h2>
-                  Asset library <sup>{state.assets.length}</sup>
-                </h2>
+                <h1>{state.name}</h1>
                 <p>
-                  Each file carries its contributor and required permissions.
+                  {meta} <span aria-hidden="true">/</span> Version{" "}
+                  {state.version}
                 </p>
               </div>
-              {canEdit && (
-                <button onClick={() => M({ kind: "add" })}>
-                  <Plus size={15} /> Add asset
+            </div>
+            <div className="actions">
+              <button onClick={() => M({ kind: "history" })}>
+                <Clock3 size={16} /> Version history
+                <ChevronDown size={13} />
+              </button>
+              {canScope && (
+                <button onClick={() => M({ kind: "scope" })}>
+                  <SlidersHorizontal size={15} /> Edit usage
                 </button>
               )}
             </div>
-            <div className="assetgrid">
-              {state.assets.map((a) => (
-                <AssetTile
-                  key={a.id}
-                  session={session}
-                  a={a}
-                  open={() => M({ kind: "asset", a })}
-                />
-              ))}
-            </div>
-            {!state.assets.length && (
-              <p>Add the first creative file using the editor identity.</p>
-            )}
-          </>
-        )}
-        {tab === "Private vault" && (
-          <Vault
-            key={session.uid + cid + ver}
-            session={session}
-            campaign={selected}
-            state={state}
-            requestedHash={requestedHash}
-            share={(p) => write("evidence", p)}
-            notify={N}
-          />
-        )}
-        {tab === "Evidence" && (
-          <>
-            <div className="sectionhead">
-              <div>
-                <h2>Evidence register</h2>
-                <p>
-                  Inspect reviewed permissions, source clauses, and affected
-                  assets.
-                </p>
-              </div>
-              <button onClick={() => selectTab("Private vault")}>
-                <LockKeyhole size={15} /> Open vault
-              </button>
-            </div>
-            <div className="filters">
-              {["all", "open"].map((k) => (
-                <button
-                  aria-pressed={filter === k}
-                  onClick={() => F(k)}
-                  key={k}
-                >
-                  {k === "all" ? "All permissions" : "Needs review"}
-                </button>
-              ))}
-            </div>
-            {(filter === "all"
-              ? permissionRows
-              : permissionRows.filter((r) => r.status !== "satisfied")
-            ).map((r) => (
+          </div>
+          <nav aria-label="Campaign sections">
+            {navigation.map((t) => (
               <button
-                key={r.key}
-                className="record"
-                onClick={() => evidencePanel(r)}
+                key={t}
+                onClick={() => selectTab(t)}
+                aria-current={t === tab ? "page" : undefined}
               >
-                <FileCheck2 size={21} />
-                <span>
-                  <b>{r.key}</b>
-                  <small>
-                    {rows.filter((x) => x.key === r.key).length} asset
-                    dependencies ·{" "}
-                    {roles[state.assignments[r.key]] || "Unassigned"}
-                  </small>
-                </span>
-                <Status status={r.status} />
-                <ArrowUpRight size={16} />
+                {t}
               </button>
             ))}
-            {filter === "open" && !gaps.length && (
-              <p>All current permissions are satisfied.</p>
-            )}
-            <div className="sectionhead">
-              <div>
-                <h3>Shared intelligence</h3>
-                <p>
-                  Reconcile approved clauses across the current scope or
-                  generate a short editor briefing.
-                </p>
-              </div>
-              <button onClick={() => M({ kind: "ai" })}>
-                Inspect shared input <ArrowRight size={15} />
+          </nav>
+          {error && (
+            <div className="error" role="alert">
+              {error}
+              <button className="textbtn" onClick={() => E("")}>
+                Dismiss
               </button>
             </div>
-            {state.notes
-              .slice()
-              .reverse()
-              .map((n, i) => (
-                <div className="inset" key={i}>
-                  <small>
-                    Version {n.version} · {n.source} · Advisory
-                  </small>
-                  <p className="preserve">{n.body}</p>
+          )}
+          {!latest && (
+            <div className="banner">
+              Viewing historical version {state.version}.{" "}
+              <button onClick={() => V(-1)}>Return to latest</button>
+            </div>
+          )}
+          {tab === "Overview" && (
+            <>
+              <CampaignOverview
+                state={state}
+                baseline={baseline}
+                available={available}
+                permissionRows={permissionRows}
+                inspect={evidencePanel}
+                navigate={selectTab}
+                reviewEvidence={() => {
+                  selectTab("Evidence");
+                  F("open");
+                }}
+              />
+              <div className="sectionhead">
+                <div>
+                  <h2>
+                    Campaign assets <sup>{state.assets.length}</sup>
+                  </h2>
                 </div>
-              ))}
-          </>
-        )}
-        {tab === "Release center" && (
-          <>
-            <div className="sectionhead">
-              <div>
-                <div className="eyebrow">Release center / V{state.version}</div>
-                <h2>{status}</h2>
-                <p>
-                  {rows.filter((r) => r.status === "satisfied").length} of{" "}
-                  {rows.length} asset permissions satisfied.
-                </p>
+                <button className="textbtn" onClick={() => selectTab("Assets")}>
+                  View library <ArrowRight size={16} />
+                </button>
               </div>
-              <div className="actions">
-                {state.release && available && (
-                  <button className="primary" onClick={() => download(state)}>
-                    <Download size={16} /> Export manifest
-                  </button>
-                )}
-                {!state.release && canReview && (
-                  <button
-                    className="primary"
-                    disabled={!available}
-                    onClick={() => M({ kind: "approve" })}
+              <div className="assetgrid">
+                {state.assets.slice(0, 4).map((a) => (
+                  <AssetTile
+                    key={a.id}
+                    session={session}
+                    a={a}
+                    open={() => M({ kind: "asset", a })}
+                  />
+                ))}
+              </div>
+              {selected.template !== "blank" && (
+                <div className="downloads">
+                  <a
+                    href={"/samples/" + selected.template + "-brief.txt"}
+                    download
                   >
-                    Review and approve
+                    Campaign brief <Download size={15} />
+                  </a>
+                  {selected.template === "auren" && (
+                    <a href="/samples/auren-change.txt" download>
+                      Client change request <Download size={15} />
+                    </a>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+          {tab === "Assets" && (
+            <>
+              <div className="sectionhead">
+                <div>
+                  <h2>
+                    Asset library <sup>{state.assets.length}</sup>
+                  </h2>
+                  <p>
+                    Each file carries its contributor and required permissions.
+                  </p>
+                </div>
+                {canEdit && (
+                  <button onClick={() => M({ kind: "add" })}>
+                    <Plus size={15} /> Add asset
                   </button>
                 )}
               </div>
-            </div>
-            <p className="hint">
-              {state.release
-                ? "Approved by " + state.release.actor
-                : "Final sign-off belongs to the rights reviewer."}{" "}
-              · Clearframe supports human decisions. Legal clearance remains
-              with the releasing team.
-            </p>
-            {state.release && available && (
-              <details key={state.version}>
-                <summary>Inspect release manifest</summary>
-                <pre aria-label="Release manifest JSON">
-                  {JSON.stringify(manifest(state), null, 2)}
-                </pre>
-              </details>
-            )}
-            <div className="tablewrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Asset / permission</th>
-                    <th>Decision</th>
-                    <th>Revision impact</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(prev ? changes(prev, state) : rows).map((r) => (
-                    <tr key={r.asset + r.key}>
-                      <td>
-                        <b>{r.name}</b>
-                        <button
-                          className="textbtn"
-                          onClick={() => evidencePanel(r)}
-                        >
-                          {r.key} ↗
-                        </button>
-                      </td>
-                      <td>
-                        <Status status={r.status} />
-                      </td>
-                      <td>{r.change || "Initial review"}</td>
+              <div className="assetgrid">
+                {state.assets.map((a) => (
+                  <AssetTile
+                    key={a.id}
+                    session={session}
+                    a={a}
+                    open={() => M({ kind: "asset", a })}
+                  />
+                ))}
+              </div>
+              {!state.assets.length && (
+                <p>
+                  An editor can add the first creative file and its required
+                  permissions.
+                </p>
+              )}
+            </>
+          )}
+          {tab === "Private vault" && (
+            <Vault
+              key={session.uid + selected.id + ver}
+              session={session}
+              campaign={selected}
+              state={state}
+              requestedHash={requestedHash}
+              share={(p) => write("evidence", p)}
+              notify={N}
+            />
+          )}
+          {tab === "Evidence" && (
+            <>
+              <div className="sectionhead">
+                <div>
+                  <h2>Evidence register</h2>
+                  <p>
+                    Inspect reviewed permissions, source clauses, and affected
+                    assets.
+                  </p>
+                </div>
+                <button onClick={() => selectTab("Private vault")}>
+                  <LockKeyhole size={15} /> Open vault
+                </button>
+              </div>
+              <div className="filters">
+                {["all", "open"].map((k) => (
+                  <button
+                    aria-pressed={filter === k}
+                    onClick={() => F(k)}
+                    key={k}
+                  >
+                    {k === "all" ? "All permissions" : "Needs review"}
+                  </button>
+                ))}
+              </div>
+              {(filter === "all"
+                ? permissionRows
+                : permissionRows.filter((r) => r.status !== "satisfied")
+              ).map((r) => (
+                <button
+                  key={r.key}
+                  className="record"
+                  onClick={() => evidencePanel(r)}
+                >
+                  <FileCheck2 size={21} />
+                  <span>
+                    <b>{r.key}</b>
+                    <small>
+                      {rows.filter((x) => x.key === r.key).length} asset
+                      dependencies ·{" "}
+                      {roles[state.assignments[r.key]] || "Unassigned"}
+                    </small>
+                  </span>
+                  <Status status={r.status} />
+                  <ArrowUpRight size={16} />
+                </button>
+              ))}
+              {filter === "open" && !gaps.length && (
+                <p>All current permissions are satisfied.</p>
+              )}
+              <div className="sectionhead">
+                <div>
+                  <h3>Shared intelligence</h3>
+                  <p>
+                    Reconcile approved clauses across the current scope or
+                    generate a short editor briefing.
+                  </p>
+                </div>
+                <button onClick={() => M({ kind: "ai" })}>
+                  Inspect shared input <ArrowRight size={15} />
+                </button>
+              </div>
+              {state.notes
+                .slice()
+                .reverse()
+                .map((n, i) => (
+                  <div className="inset" key={i}>
+                    <small>
+                      Version {n.version} · {n.source} · Advisory
+                    </small>
+                    <p className="preserve">{n.body}</p>
+                  </div>
+                ))}
+            </>
+          )}
+          {tab === "Release center" && (
+            <>
+              <div className="sectionhead">
+                <div>
+                  <div className="eyebrow">
+                    Release center / V{state.version}
+                  </div>
+                  <h2>{status}</h2>
+                  <p>
+                    {rows.filter((r) => r.status === "satisfied").length} of{" "}
+                    {rows.length} asset permissions satisfied.
+                  </p>
+                </div>
+                <div className="actions">
+                  {state.release && available && (
+                    <button className="primary" onClick={() => download(state)}>
+                      <Download size={16} /> Export manifest
+                    </button>
+                  )}
+                  {!state.release && canReview && (
+                    <button
+                      className="primary"
+                      disabled={!available}
+                      onClick={() => M({ kind: "approve" })}
+                    >
+                      Review and approve
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="hint">
+                {state.release
+                  ? "Approved by " + state.release.actor
+                  : "Final sign-off belongs to the rights reviewer."}{" "}
+                · Clearframe supports human decisions. Legal clearance remains
+                with the releasing team.
+              </p>
+              {state.release && available && (
+                <details key={state.version}>
+                  <summary>Inspect release manifest</summary>
+                  <pre aria-label="Release manifest JSON">
+                    {JSON.stringify(manifest(state), null, 2)}
+                  </pre>
+                </details>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset / permission</th>
+                      <th>Decision</th>
+                      <th>Revision impact</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </main>
+                  </thead>
+                  <tbody>
+                    {(prev ? changes(prev, state) : rows).map((r) => (
+                      <tr key={r.asset + r.key}>
+                        <td>
+                          <b>{r.name}</b>
+                          <button
+                            className="textbtn"
+                            onClick={() => evidencePanel(r)}
+                          >
+                            {r.key} ↗
+                          </button>
+                        </td>
+                        <td>
+                          <Status status={r.status} />
+                        </td>
+                        <td>{r.change || "Initial review"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </main>
+      )}
       <footer>
         Clearframe <span>Private agreements. Shared release decisions.</span>
       </footer>
@@ -674,7 +725,7 @@ function App() {
               approve: "Approve this release",
               ai: "Approved cloud input",
               team: "Campaign team",
-              reset: "Reset judge workspace",
+              reset: "Reset sample workspace",
             }[modal.kind]
           }
         >
@@ -692,7 +743,9 @@ function App() {
                   onClick={() => switchCampaign(c.id)}
                 >
                   <span>
-                    <small>{campaigns[c.template]?.[0] || "Studio"}</small>
+                    <small>
+                      {campaigns[c.template]?.[0] || studio.name || "Studio"}
+                    </small>
                     <b>{c.name}</b>
                   </span>
                   <ArrowRight size={16} />
@@ -703,8 +756,11 @@ function App() {
                   <Plus size={15} /> New campaign
                 </button>
               )}
-              {!studio.external && (
+              {!studio.external && !studio.account && (
                 <button onClick={() => M({ kind: "reset" })}>Reset demo</button>
+              )}
+              {!studio.account && (
+                <button onClick={leave}>Leave sample workspace</button>
               )}
             </>
           )}
@@ -714,7 +770,7 @@ function App() {
                 Start a fresh isolated studio with all three original campaigns.
                 Save any release manifests you want to keep.
               </p>
-              <button disabled={busy} onClick={() => enter(true)}>
+              <button disabled={busy} onClick={resetSample}>
                 Start fresh workspace
               </button>
             </>
@@ -730,7 +786,19 @@ function App() {
           {modal.kind === "create" && (
             <ScopeForm
               create
-              scope={fixtures.fixtures.auren.scope}
+              scope={
+                studio.account
+                  ? {
+                      territories: [],
+                      channels: [],
+                      uses: [],
+                      start: new Date().toISOString().slice(0, 10),
+                      end: new Date(Date.now() + 29 * 86400000)
+                        .toISOString()
+                        .slice(0, 10),
+                    }
+                  : fixtures.fixtures.auren.scope
+              }
               onSave={({ name, scope }) =>
                 run(async () => {
                   const c = await createCampaign(session, name, scope);
@@ -799,7 +867,9 @@ function App() {
                           ? roles[e.role] +
                             " · " +
                             new Date(e.time).toLocaleString()
-                          : "Preloaded campaign baseline"}
+                          : selected.template === "blank"
+                            ? "Original campaign scope"
+                            : "Preloaded campaign baseline"}
                       </small>
                     </span>
                     {i === states.length - 1 ? "Latest" : "Inspect"}
@@ -966,9 +1036,12 @@ function App() {
               )}
             </>
           )}
-          {modal.kind === "team" && (
-            <Team studio={studio} session={session} run={run} notify={N} />
-          )}
+          {modal.kind === "team" &&
+            (studio.account ? (
+              <AccountTeam studio={studio} />
+            ) : (
+              <Team studio={studio} session={session} run={run} notify={N} />
+            ))}
         </Modal>
       )}
     </>
@@ -1057,7 +1130,9 @@ function AssetTile({ session, a, open }) {
     </button>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <WorkspaceAccess Studio={Studio} />,
+);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("/sw.js")

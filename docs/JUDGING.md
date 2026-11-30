@@ -1,6 +1,8 @@
 # Judge walkthrough
 
-Open [Clearframe](https://clearframe-motion-2026.web.app) in desktop Chrome and choose **Open judge workspace**. Firebase signs in this browser automatically. You can begin immediately without an email, password or app installation. Each fresh browser profile gets an isolated studio. Use the same profile to return to your work. The landing page also lets you compare a fictional original brief and its proposed expansion before entering.
+Open the site in desktop Chrome and choose **Explore sample workspace** to start the walkthrough immediately. Firebase signs in this browser automatically and opens three fictional campaigns. Each browser profile receives its own editable copy. No shared credentials or app installation are required. [Open Clearframe](https://clearframe-motion-2026.web.app)
+
+To evaluate the product with your own team, choose **Create workspace**, register with your email and password, and give the workspace a name. Start with **New campaign**. **Team → Create invitation link** grants one colleague the role you select when they sign in and accept. Use **Sign in** to return to your shared campaigns on another browser. A private agreement is available only to the person who imported it, in that browser.
 
 ## Motion 2027
 

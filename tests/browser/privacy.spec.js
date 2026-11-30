@@ -13,7 +13,7 @@ test("first sign-in recovers from a transient connection failure", async ({
     { times: 1 },
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await expect(
     page.getByRole("heading", { name: "Approved for release." }),
   ).toBeVisible();
@@ -21,7 +21,7 @@ test("first sign-in recovers from a transient connection failure", async ({
 });
 const launch = async (page) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await expect(
     page.getByRole("heading", { name: "Motion 2027" }),
   ).toBeVisible();

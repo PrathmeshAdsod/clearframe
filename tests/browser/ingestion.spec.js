@@ -10,7 +10,7 @@ test("private PDF text layer carries page anchors and raw source digest through 
   const pdf = await pdfPage.pdf();
   await pdfPage.close();
   await page.goto("/");
-  await page.getByRole("button", { name: "Open judge workspace" }).click();
+  await page.getByRole("button", { name: "Explore sample workspace" }).click();
   await page
     .getByRole("button", { name: "Private vault", exact: true })
     .click();

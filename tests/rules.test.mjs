@@ -10,6 +10,10 @@ import {
   setDoc,
   writeBatch,
   serverTimestamp,
+  Timestamp,
+  updateDoc,
+  collection,
+  getDocs,
 } from "firebase/firestore";
 import { readFile } from "node:fs/promises";
 let env;
@@ -42,6 +46,87 @@ before(async () => {
       scope: {},
     });
   });
+});
+test("team accounts keep their directory private and invitations require the assigned role and a current link", async () => {
+  const workspace = "team-" + studio;
+  const root = "studios/" + workspace;
+  const named = (uid) =>
+    env
+      .authenticatedContext(uid, {
+        email: uid + "@example.invalid",
+        firebase: { sign_in_provider: "password" },
+      })
+      .firestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const s = context.firestore();
+    await setDoc(doc(s, root), { owner: "owner", name: "Team" });
+    for (const [uid, role] of [
+      ["owner", "manager"],
+      ["colleague", "editor"],
+    ])
+      await setDoc(doc(s, root + "/members/" + uid), {
+        role,
+        email: uid + "@example.invalid",
+      });
+    await setDoc(doc(s, root + "/invites/expired"), {
+      role: "editor",
+      name: "Team",
+      usedBy: "",
+      createdAt: Timestamp.fromMillis(Date.now() - 8 * 86400000),
+    });
+    await setDoc(doc(s, root + "/invites/current"), {
+      role: "editor",
+      name: "Team",
+      usedBy: "",
+      createdAt: Timestamp.now(),
+    });
+  });
+  const owner = named("owner"),
+    colleague = named("colleague"),
+    visitor = named("visitor");
+  await assertSucceeds(
+    updateDoc(doc(owner, root + "/members/owner"), { role: "producer" }),
+  );
+  await assertFails(
+    updateDoc(doc(colleague, root + "/members/colleague"), {
+      role: "reviewer",
+    }),
+  );
+  await assertFails(
+    getDocs(collection(visitor, "accounts", "owner", "workspaces")),
+  );
+  await assertFails(
+    setDoc(doc(visitor, "accounts/visitor/workspaces/" + workspace), {
+      name: "Team",
+    }),
+  );
+  await assertFails(getDocs(collection(visitor, root + "/invites")));
+  await assertFails(
+    setDoc(doc(db("anonymous"), root + "/invites/unused"), {
+      role: "editor",
+      name: "Team",
+      usedBy: "",
+      createdAt: serverTimestamp(),
+    }),
+  );
+  function take(token, role) {
+    const batch = writeBatch(visitor);
+    batch.update(doc(visitor, root + "/invites/" + token), {
+      usedBy: "visitor",
+    });
+    batch.set(doc(visitor, root + "/members/visitor"), {
+      role,
+      email: "visitor@example.invalid",
+      invitation: token,
+    });
+    batch.set(doc(visitor, "accounts/visitor/workspaces/" + workspace), {
+      name: "Team",
+    });
+    return batch.commit();
+  }
+  await assertFails(take("expired", "editor"));
+  await assertFails(take("current", "reviewer"));
+  await assertSucceeds(take("current", "editor"));
 });
 after(async () => {
   await env?.cleanup();
