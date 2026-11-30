@@ -1,10 +1,18 @@
 # Clearframe
 
-**Can we release this cut?** Creative agencies and in-house brand studios reuse campaign assets across markets, channels and time periods. A previous approval can stop being applicable when the team buys paid media, extends a run, replaces a photograph or adds a territory. Clearframe connects each proposed release to its exact assets, the permissions they require, the clauses supporting them, and the person who signed off.
+**Can we release this cut?** A photograph cleared for a website in one country may need a new licence for a paid campaign abroad. Clearframe helps creative teams check a proposed release against its exact assets, intended use, channels, territories and dates. Reviewers can trace each signed version back to the clauses that supported the decision.
 
-[Open the release studio](https://clearframe-motion-2026.web.app) · [Watch the 2:17 demo](https://youtu.be/DLaz_21l_jQ) · [Run locally](#run-locally) · [Judge walkthrough](docs/JUDGING.md)
+[Open the release studio](https://clearframe-motion-2026.web.app) · [Watch the 2:17 demo](https://youtu.be/DLaz_21l_jQ) · [Devpost entry](https://devpost.com/software/clearframe-ywj74f) · [Run locally](#run-locally) · [Judge walkthrough](docs/JUDGING.md)
 
 ![The release center for the fictional Motion 2027 campaign shows a signed V5 with 25 declared asset permissions satisfied and an exportable manifest.](docs/media/signed-release.jpg)
+
+## Who Clearframe is for
+
+| Ideal customer | When they need a decision | What they can do in Clearframe |
+| --- | --- | --- |
+| Creative agency | A client wants to reuse an approved campaign in another market or buy paid media. | The marketing lead revises the brief. The producer sees which permissions need review and can share the relevant clauses with the team. |
+| Production house or post-production studio | An editor replaces a photograph, performance or soundtrack while finishing a cut. | The editor declares the replacement's dependencies. The rights reviewer can trace its supporting evidence and sign the exact version delivered. |
+| In-house brand or marketing team | A regional team wants to extend a campaign beyond its original end date. | The team checks the new dates against recorded grants and can export the decision while retaining the earlier approval. |
 
 ## Try Clearframe
 
@@ -89,6 +97,10 @@ For a separately managed Firebase browser key, place the public Web SDK configur
 ## Browser requirements and known limitations
 
 Private AI extraction requires desktop Chrome with a supported local model. The first model download needs connectivity. When it is unavailable, a contributor can review an agreement manually. PDF import requires selectable text. Creative uploads are limited to 8 MiB per file. Clearing browser storage removes that browser’s private vault. See the measured extraction results for examples of fields a reviewer needed to correct. [Browser setup](docs/JUDGING.md) · [Measured model behavior](docs/VERIFICATION.md#extraction-quality)
+
+## What comes next
+
+The proposed pilot asks producers and rights reviewers to bring a real reuse request. We want to measure how quickly they reach a decision, which extracted fields they correct, and whether a colleague can reconstruct the approval from its manifest. The first planned feature is an expiry alert that points the producer to the affected campaign versions and the evidence due for renewal.
 
 ## Source map, assets and license
 
